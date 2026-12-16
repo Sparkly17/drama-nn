@@ -1,6 +1,7 @@
+import EventRow from '../components/EventRow.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { formatDate, formatPrice } from '../repertoire.js';
+import { formatDate } from '../repertoire.js';
 import { posterSchedule } from '../posterSchedule.js';
 
 const initialDate = '2026-10-20';
@@ -65,6 +66,7 @@ function PosterFilter({ id, label, options, value, open, onToggle, onApply, onCl
 
 export default function Poster() {
   const [search, setSearch] = useSearchParams();
+  const [loading, setLoading] = useState(true);
   const [start, setStart] = useState(initialDate);
   const [day, setDay] = useState('');
   const [premieres, setPremieres] = useState(false);
@@ -75,6 +77,8 @@ export default function Poster() {
 
   useEffect(() => {
     document.title = 'Афиша — Театр драмы имени М. Горького';
+    const timer = window.setTimeout(() => setLoading(false), 650);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const calendar = Array.from({ length: 14 }, (_, index) => addDays(start, index));
@@ -148,7 +152,7 @@ export default function Poster() {
           <input type="checkbox" role="switch" checked={pushkin} onChange={(event) => changePushkin(event.target.checked)} />
           <span aria-hidden="true" /> По Пушкинской карте
         </label>
-        <p className="poster-results" aria-live="polite">{count ? 'Найдено ' + count + ' ' + countLabel : 'Ничего не найдено'}</p>
+        <p className="poster-results" aria-live="polite">{loading ? 'Загружаем афишу…' : count ? 'Найдено ' + count + ' ' + countLabel : 'Ничего не найдено'}</p>
       </div>
       {(day || Object.values(values).some(Boolean) || pushkin) && (
         <div className="poster-active-filters" aria-label="Применённые фильтры">
@@ -162,28 +166,23 @@ export default function Poster() {
           <button type="button" onClick={clearFilters}>Сбросить всё</button>
         </div>
       )}
-      {visible.length ? (
+      {loading ? (
+        <ul className="poster-results-list poster-skeleton" aria-hidden="true">
+          {Array.from({ length: pageSize }, (_, index) => (
+            <li className="poster-event" key={index}>
+              <span className="poster-event-date"><i /><i /></span>
+              <i className="poster-event-time" />
+              <i className="poster-event-image" />
+              <span className="poster-event-info"><i /><i /></span>
+              <i className="poster-event-price" />
+              <i className="poster-skeleton-ticket" />
+            </li>
+          ))}
+        </ul>
+      ) : visible.length ? (
         <ul className="poster-results-list">
           {visible.slice(0, limit).map((session) => (
-            <li className="poster-event" key={session.id}>
-              <time className="poster-event-date" dateTime={session.date + 'T' + session.time}>
-                <strong>{Number(session.date.slice(-2))}</strong>
-                <span>{formatDate(session.date, { month: 'short' }).replace('.', '')}, {formatDate(session.date, { weekday: 'short' })}</span>
-              </time>
-              <span className="poster-event-time">{session.time}</span>
-              <div className="poster-event-image">
-                {session.image && <img src={session.image} alt="" loading="lazy" />}
-              </div>
-              <div className="poster-event-info">
-                <h2>{session.ticketSession ? <Link to={'/spectacles/dachniki?session=' + session.ticketSession + '#dates'}>{session.title}</Link> : session.title}</h2>
-                <p>{session.genre} · {session.age}</p>
-                {session.pushkin && <span className="poster-badge">Пушкинская карта</span>}
-              </div>
-              <span className="poster-event-price">от {formatPrice(session.price)}</span>
-              {session.ticketSession ? (
-                <Link to={'/spectacles/dachniki/tickets?session=' + session.ticketSession} className="button">Купить билет</Link>
-              ) : <button className="button poster-ticket-disabled" type="button" disabled>Купить билет</button>}
-            </li>
+            <EventRow key={session.id} session={session} />
           ))}
         </ul>
       ) : (
@@ -196,7 +195,7 @@ export default function Poster() {
           </div>
         </div>
       )}
-      {limit < count && (
+      {!loading && limit < count && (
         <button className="button button-outline poster-more" type="button" onClick={() => setLimit(limit + pageSize)}>Показать ещё</button>
       )}
     </section>

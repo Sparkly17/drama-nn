@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import RelatedShows from '../components/RelatedShows.jsx';
 import { formatPrice } from '../repertoire.js';
 
 const showSessions = [
@@ -18,24 +19,20 @@ const cast = [
   ['Сергей Белов', 'Роль'],
 ];
 
-const related = [
-  ['Мещане', 'Драма · 16+', 'meshchane'],
-  ['На дне', 'Драма · 16+', 'na-dne'],
-  ['Егор Булычов', 'Драма · 16+', 'egor-bulychov'],
-  ['Старший сын', 'Комедия · 12+', 'starshiy-syn'],
-];
 
 export default function ShowPage() {
   const { showId } = useParams();
   const [search] = useSearchParams();
   const isDachniki = showId === 'dachniki';
+  const isNaDne = showId === 'na-dne';
+  const title = isNaDne ? 'На дне' : 'Дачники';
   const dateId = search.get('session') || showSessions[0][0];
 
   useEffect(() => {
-    document.title = (isDachniki ? 'Дачники' : 'Спектакль не найден') + ' — Театр драмы имени М. Горького';
-  }, [isDachniki]);
+    document.title = (isDachniki || isNaDne ? title : 'Спектакль не найден') + ' — Театр драмы имени М. Горького';
+  }, [isDachniki, isNaDne, title]);
 
-  if (!isDachniki) {
+  if (!isDachniki && !isNaDne) {
     return (
       <section className="container page-section">
         <h1>Спектакль не найден</h1>
@@ -46,19 +43,18 @@ export default function ShowPage() {
 
   return (
     <div className="figma-show">
-      <section className="show-featured">
-        <img src="./photos/figma-dachniki-hero.png" alt="" fetchPriority="high" />
+      <section className={isNaDne ? 'show-featured show-featured-na-dne' : 'show-featured'}>
+        <img src={isNaDne ? './photos/na-dne-3.jpg' : './photos/figma-dachniki-gallery.png'} alt="" fetchPriority="high" />
         <div className="purchase-width show-featured-content">
-          <p className="show-breadcrumb"><Link to="/">Главная</Link> / <Link to="/afisha">Афиша</Link> / Дачники</p>
           <div className="show-featured-title">
             <p>Максим Горький</p>
-            <h1>Дачники</h1>
+            <h1>{title}</h1>
             <ul className="show-badges">
               <li>Драма</li><li>16+</li><li>2 ч 40 мин</li><li>Пушкинская карта</li>
             </ul>
             <div className="actions">
-              <Link className="button" to={'/spectacles/dachniki/tickets?session=' + dateId}>Купить билет</Link>
-              <a className="button button-outline" href="#/spectacles/dachniki#show-gallery">▸ Трейлер</a>
+              {isDachniki ? <Link className="button" to={'/spectacles/dachniki/tickets?session=' + dateId}>Купить билет</Link> : <button className="button" type="button" disabled>Купить билет</button>}
+              <Link className="button button-outline" to={'/spectacles/' + showId + '#show-gallery'}>▸ Трейлер</Link>
             </div>
           </div>
         </div>
@@ -67,10 +63,10 @@ export default function ShowPage() {
         <section className="show-overview">
           <div>
             <h2>О спектакле</h2>
-            <p>Здесь будет аннотация спектакля от театра: о чём постановка и почему её стоит увидеть. В прототипе — демонстрационный текст. Длительность, премьера и состав — тоже демонстрационные данные.</p>
+            <p>{isNaDne ? '«На дне» Максима Горького — история обитателей ночлежки, каждый из которых по-своему ищет надежду и пытается сохранить достоинство. Их разговоры о правде, мечтах и жизни заставляют задуматься: может ли утешительная иллюзия помочь человеку или лишь отдаляет его от перемен?' : '«Дачники» Максима Горького — история людей, которые проводят лето за городом, говорят о будущем и мечтают о переменах. Но за беззаботной дачной жизнью постепенно проступают сомнения, несбывшиеся надежды и страх сделать выбор.'}</p>
           </div>
           <dl>
-            {[['Жанр', 'Драма'], ['Длительность', '2 ч 40 мин, 1 антракт'], ['Возраст', '16+'], ['Премьера', '12 сентября 2025'], ['Режиссёр', 'Иван Петров']].map(([label, value]) => (
+            {[['Жанр', 'Драма'], ['Длительность', '2 ч 40 мин, 1 антракт'], ['Возраст', '16+'], ['Премьера', '12 октября 2026'], ['Режиссёр', 'Иван Петров']].map(([label, value]) => (
               <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
             ))}
           </dl>
@@ -84,14 +80,14 @@ export default function ShowPage() {
                 <time dateTime={date + 'T' + time}>{label}</time><strong>{time}</strong>
                 <span className="show-availability">{availability}</span>
                 <span>от {formatPrice(price)}</span>
-                <Link className="button button-outline" to={'/spectacles/dachniki/tickets?session=' + id}>Выбрать места</Link>
+                {isDachniki ? <Link className="button button-outline" to={'/spectacles/dachniki/tickets?session=' + id}>Выбрать места</Link> : <button className="button button-outline" type="button" disabled>Выбрать места</button>}
               </li>
             ))}
           </ul>
         </section>
 
         <section id="show-cast">
-          <div className="section-heading"><h2>Создатели и состав</h2><a href="#/spectacles/dachniki#show-cast">Весь состав →</a></div>
+          <div className="section-heading"><h2>Создатели и состав</h2><Link to={'/spectacles/' + showId + '#show-cast'}>Весь состав →</Link></div>
           <ul className="show-cast-list">
             {cast.map(([name, role], index) => (
               <li key={name}>
@@ -111,17 +107,7 @@ export default function ShowPage() {
           </div>
         </section>
 
-        <section>
-          <h2>Похожие спектакли</h2>
-          <div className="show-related">
-            {related.map(([title, description, image]) => (
-              <article key={title}>
-                <img src={'./photos/figma-' + image + '.png'} alt="" loading="lazy" />
-                <h3>{title}</h3><p>{description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <RelatedShows linkNaDne={isDachniki} />
       </div>
     </div>
   );

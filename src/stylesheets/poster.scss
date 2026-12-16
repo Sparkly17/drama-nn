@@ -25,7 +25,7 @@
 .poster-calendar-arrows { display: flex; gap: 8px; }
 .poster-calendar-arrows button { display: grid; place-items: center; width: 40px; height: 40px; background: white; }
 .poster-calendar-days { margin-top: 12px; display: grid; grid-template-columns: repeat(14, minmax(64px, 1fr)); gap: 4px; overflow-x: auto; }
-.poster-calendar-days button { display: grid; align-content: center; justify-items: start; gap: 2px; height: 54px; padding: 6px 16px; }
+.poster-calendar-days button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 6px 8px; }
 .poster-calendar-days button strong { font-size: 14px; font-weight: 500; line-height: 20px; }
 .poster-calendar-days button span { color: var(--purchase-muted); font-size: 12px; line-height: 16px; }
 .poster-calendar-days button:disabled { color: var(--purchase-soft); cursor: default; }
@@ -67,17 +67,17 @@
 
 .poster-event-date, .poster-event-info { display: flex; flex-direction: column; align-items: flex-start; }
 .poster-event-date { gap: 4px; }
-.poster-event-date strong { font-size: 28px; font-weight: 600; line-height: 32px; }
+.poster-event-date strong { font-size: 48px; font-weight: 400; line-height: 1; }
 .poster-event-date span { color: var(--purchase-muted); line-height: 24px; }
 .poster-event-image { width: 100%; aspect-ratio: 176 / 112; overflow: hidden; border-radius: 4px; }
 .poster-event-image img { width: 100%; height: 100%; object-fit: cover; }
 .poster-event-info { gap: 8px; }
-.poster-event-info h2 { font-size: 20px; line-height: 26px; letter-spacing: -.1px; }
+.poster-event-info h2 { font-size: 28px; line-height: 1.15; }
 .poster-event-info p { color: var(--purchase-muted); font-size: 14px; line-height: 20px; }
-.poster-badge { background: var(--purchase-blue); color: white; border-radius: 2px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; }
+.poster-badge { background: var(--purchase-soft); color: var(--purchase-ink); border-radius: 2px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; }
 .poster-event-price { text-align: right; white-space: nowrap; font-weight: 500; line-height: 24px; }
-.poster-page .button.poster-ticket-disabled { opacity: 1; }
-.poster-page .poster-ticket-disabled:hover { background: var(--purchase-blue); }
+.poster-event .button.poster-ticket-disabled { opacity: 1; }
+.poster-event .poster-ticket-disabled:hover { background: var(--purchase-blue); }
 .poster-page .poster-more { min-width: 161px; margin-top: 32px; }
 .poster-empty { padding-block: 92px; text-align: center; }
 .poster-empty p { margin: 8px 0 24px; color: var(--purchase-muted); }
@@ -94,6 +94,7 @@
   .poster-filters { min-height: auto; padding-block: 8px; }
   .poster-results { margin-left: 0; }
   .poster-event { grid-template-columns: 68px minmax(64px, 118px) minmax(0, 1fr); gap: 8px 14px; }
+  .poster-event-date strong { font-size: 28px; }
   .poster-event-date { grid-column: 1; grid-row: 1; }
   .poster-event-time { grid-column: 1; grid-row: 2; }
   .poster-event-image { grid-column: 2; grid-row: 1 / 3; }
@@ -120,4 +121,18 @@
 .poster-empty p { font-size: 16px; }
 @media (max-width: 720px) {
   .poster-filter-slot:not(:first-child) .poster-filter-panel { width: min(190px, 42vw); }
+}
+
+.poster-skeleton .poster-event { grid-template-columns: 96px 72px 176px minmax(0, 1fr) 100px 148px; }
+.poster-skeleton i { display: block; min-height: 20px; border-radius: 2px; background: var(--purchase-panel); }
+.poster-skeleton .poster-event-date i:first-child { width: 56px; height: 28px; }
+.poster-skeleton .poster-event-date i:last-child { width: 72px; min-height: 12px; }
+.poster-skeleton .poster-event-info i { width: min(320px, 100%); height: 24px; }
+.poster-skeleton .poster-event-info i:last-child { width: min(240px, 75%); height: 16px; min-height: 16px; }
+.poster-skeleton-ticket { height: 48px; }
+
+@media (max-width: 720px) {
+  .poster-skeleton .poster-event { grid-template-columns: 68px minmax(64px, 118px) minmax(0, 1fr); }
+  .poster-skeleton .poster-event-date i:last-child { width: 56px; }
+  .poster-skeleton-ticket { grid-column: 3; grid-row: 3; height: 38px; }
 }

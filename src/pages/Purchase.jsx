@@ -1,3 +1,4 @@
+import RelatedShows from '../components/RelatedShows.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useOutletContext, useSearchParams } from 'react-router-dom';
 import { formatDate, formatPrice } from '../repertoire.js';
@@ -45,6 +46,7 @@ function PurchaseOrder({ date, search }) {
   const [seats, setSeats] = useState([]);
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(Date.now);
+  const [sbp, setSbp] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const dateLabel = formatDate(date[1], { day: 'numeric', month: 'long' }) + ', ' +
     formatDate(date[1], { weekday: 'short' }) + ' · ' + date[2];
@@ -56,11 +58,13 @@ function PurchaseOrder({ date, search }) {
   }, [deadline, receipt]);
 
   function selectSeat(seat) {
-    if (!seats.length || Date.now() >= deadline) {
+    if (!seats.length || receipt || Date.now() >= deadline) {
       const currentTime = Date.now();
       setNow(currentTime);
-      setDeadline(currentTime + bookingLength);
+      setDeadline(currentTime + (import.meta.env.DEV && search.get('booking') === 'short' ? 12000 : bookingLength));
       setSeats([seat]);
+      setSbp(null);
+      setReceipt(null);
     } else if (!seats.some((item) => item.id === seat.id)) {
       setSeats([...seats, seat]);
     }
@@ -73,29 +77,36 @@ function PurchaseOrder({ date, search }) {
   function clearOrder() {
     setSeats([]);
     setDeadline(0);
+    setSbp(null);
+    setReceipt(null);
   }
 
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
   const order = {
     seats, date, dateLabel, selectSeat, removeSeat, clearOrder, receipt, setReceipt,
-    seconds, total: seats.reduce((sum, seat) => sum + seat.price, 0),
+    deadline, now, sbp, setSbp, seconds, total: seats.reduce((sum, seat) => sum + seat.price, 0),
     query: '?' + search.toString(),
     seatUrl: purchasePath + '?session=' + date[0],
   };
   return <main className="purchase-main"><Outlet context={order} /></main>;
 }
 
+export function formatCountdown(seconds) {
+  return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+}
+
 export function BookingTimer({ seconds }) {
-  const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  const time = formatCountdown(seconds);
+  const warning = seconds > 0 && seconds <= 120;
   return (
-    <div className={'booking-timer' + (seconds <= 60 ? ' booking-warning' : '')}>
+    <div className={'booking-timer' + (seconds === 0 ? ' booking-expired' : warning ? ' booking-warning' : '')}>
       <img src={asset('clock')} alt="" />
-      {seconds ? 'Бронь: ' + time : 'Время брони истекло'}
+      {seconds === 0 ? 'Время брони истекло' : warning ? 'Осталось ' + time + ' — завершите оплату' : 'Бронь: ' + time}
     </div>
   );
 }
 
-export function OrderSummary({ order, checkout = false, discount = 0, discountLabel, children }) {
+export function OrderSummary({ order, checkout = false, loading = false, discount = 0, discountLabel, children }) {
   const ticketCount = order.seats.length;
   const ticketLabel = { one: 'билет', few: 'билета', many: 'билетов' }[ticketPlural.select(ticketCount)] || 'билета';
   return (
@@ -115,7 +126,7 @@ export function OrderSummary({ order, checkout = false, discount = 0, discountLa
             </li>
           ))}
         </ul>
-      ) : <p className="purchase-empty">Нажмите на свободное место на схеме</p>}
+      ) : loading ? <div className="purchase-loading-divider" /> : <p className="purchase-empty">Нажмите на свободное место на схеме</p>}
       {checkout && <p className="purchase-fee"><span>Сервисный сбор</span><span>0 ₽</span></p>}
       {discount > 0 && <p className="purchase-fee"><span>{discountLabel}</span><span>−{formatPrice(discount)}</span></p>}
       {order.seats.length > 0 && (
@@ -214,7 +225,10 @@ function SeatMap({ order, active, onSeat, onZone }) {
 }
 
 export function SeatsPage() {
-  const order = useOutletContext();
+  const reservation = useOutletContext();
+  const order = reservation.seconds === 0 || reservation.receipt ? { ...reservation, seats: [], total: 0 } : reservation;
+  const [loadedDate, setLoadedDate] = useState(null);
+  const loading = loadedDate !== order.date[0];
   const [seat, setSeat] = useState(null);
   const [zone, setZone] = useState('');
   const [guide, setGuide] = useState(false);
@@ -226,6 +240,11 @@ export function SeatsPage() {
     document.title = 'Выбор мест — Дачники';
     if (seat) closeButton.current?.focus();
   }, [seat]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoadedDate(order.date[0]), 650);
+    return () => window.clearTimeout(timer);
+  }, [order.date]);
 
   function openSeat(item, trigger) {
     setZone('');
@@ -244,7 +263,7 @@ export function SeatsPage() {
         <Link to={showPath + '#dates'}>← К спектаклю</Link>
         <ol className="purchase-steps" aria-label="Этапы покупки">
           <li aria-current="step"><span>1</span> Выбор мест</li>
-          <li><span>2</span> Оплата билета <img src={asset('payment-link')} alt="" /></li>
+          <li><span>2</span> Оплата билета</li>
         </ol>
       </div>
       <h1>Выбор мест</h1>
@@ -273,11 +292,16 @@ export function SeatsPage() {
             </ul>
           </div>
           <div className="purchase-map-area">
-            <SeatMap order={order} active={seat} onSeat={openSeat} onZone={(name) => {
+            {loading ? (
+              <div className="purchase-map purchase-map-loading" role="status">
+                <img src={asset('spinner')} alt="" />
+                <span>Загружаем схему зала и свободные места…</span>
+              </div>
+            ) : <SeatMap order={order} active={seat} onSeat={openSeat} onZone={(name) => {
               setSeat(null);
               setZone(zone === name ? '' : name);
-            }} />
-            {zone && <div className="map-zone-note" role="status">
+            }} />}
+            {!loading && zone && <div className="map-zone-note" role="status">
               <button type="button" className="seat-preview-close" aria-label="Закрыть пояснение зоны" onClick={() => setZone('')}><img src={asset('close')} alt="" /></button>
               <h2>{zone}</h2>
               {zone === 'Партер' && <p className="purchase-date-label">{formatPrice(1500)}</p>}
@@ -316,10 +340,10 @@ export function SeatsPage() {
             )}
           </div>
         </div>
-        <OrderSummary order={order}>
-          {order.seats.length > 0 && order.seconds > 0
+        <OrderSummary order={order} loading={loading}>
+          {!loading && (order.seats.length > 0 && order.seconds > 0
             ? <Link className="button purchase-pay" to={purchasePath + '/checkout' + order.query}>Продолжить</Link>
-            : <button className="button purchase-pay purchase-inactive" disabled type="button">Перейти к оплате</button>}
+            : <button className="button purchase-pay purchase-inactive" disabled type="button">Перейти к оплате</button>)}
         </OrderSummary>
       </div>
       <button className="purchase-guide" type="button" aria-expanded={guide} onClick={() => setGuide(!guide)}>Как выбрать место?</button>
@@ -328,25 +352,61 @@ export function SeatsPage() {
   );
 }
 
+const visitorInfo = [
+  ['Как добраться', 'ул. Большая Покровская, 13', '/#contacts'],
+  ['Гардероб и буфет', 'Двери открываются за час, буфет работает до третьего звонка', '/#visitors'],
+  ['Возврат и обмен', 'Вернуть или обменять билет можно по ссылке из письма', 'https://www.drama.nnov.ru/bilety'],
+];
+
 export function PurchaseSuccess() {
   const order = useOutletContext();
   useEffect(() => { document.title = 'Билеты оформлены — Дачники'; }, []);
   if (!order.receipt) return <Navigate to={order.seatUrl} replace />;
+
+  const [, date, time] = order.date;
+  const day = formatDate(date, { day: 'numeric', month: 'long' }) + ', ' + formatDate(date, { weekday: 'short' });
+
   return (
     <section className="purchase-width purchase-success">
-      <img src={asset('success')} alt="" />
-      <div className="purchase-top"><h1>Билеты оформлены</h1><Link to={showPath}>← Вернуться на сайт театра</Link></div>
-      <p>Демонстрационный заказ оформлен. Билеты на почту не отправляются.</p>
+      <div className="purchase-success-heading">
+        <img src={asset('success')} alt="" />
+        <h1>Билеты куплены!</h1>
+        <p>Демонстрационный заказ оформлен.</p>
+      </div>
       <div className="purchase-receipt">
-        <strong>Дачники · {order.dateLabel}</strong>
-        <p>{order.receipt.seats.map(seatTitle).join(', ')}</p>
-        <p>Оплачено в демонстрации {formatPrice(order.receipt.total)}</p>
+        <div className="purchase-ticket-info">
+          <h2>Дачники</h2>
+          <p>Максим Горький · 16+</p>
+          <dl>
+            <div><dt>Дата</dt><dd>{day}</dd></div>
+            <div><dt>Начало</dt><dd>{time}</dd></div>
+            <div><dt>Места</dt><dd>{order.receipt.seats.map(seatTitle).join(', ')}</dd></div>
+          </dl>
+        </div>
+        <div className="purchase-ticket-code">
+          <img src="./purchase/figma-ticket-qr.png" alt="" width="160" height="160" />
+          <p>Демонстрационный билет</p>
+        </div>
       </div>
       <div className="purchase-success-links">
-        <Link to="/" className="button">Вернуться на сайт театра</Link>
-        <Link to="/#contacts">Как добраться</Link>
-        <a href="https://www.drama.nnov.ru/bilety">Правила посещения</a>
+        <button type="button" className="button button-outline" disabled>Скачать PDF</button>
+        <button type="button" className="button button-outline" disabled>Добавить в календарь</button>
+        <button type="button" className="button button-outline" disabled>↗ Поделиться билетом</button>
+        <Link to="/" className="button">Вернуться на главную</Link>
       </div>
+      <section>
+        <h2>Перед спектаклем</h2>
+        <div className="visitor-grid">
+          {visitorInfo.map(([title, description, href]) => (
+            <article key={title}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              {href.startsWith('/') ? <Link to={href}>Подробнее →</Link> : <a href={href}>Подробнее →</a>}
+            </article>
+          ))}
+        </div>
+      </section>
+      <RelatedShows />
     </section>
   );
 }

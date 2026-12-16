@@ -6,6 +6,7 @@ import Poster from './pages/Poster.jsx';
 import ShowPage from './pages/ShowPage.jsx';
 import { Purchase, PurchaseSuccess, SeatsPage } from './pages/Purchase.jsx';
 import Checkout from './pages/Checkout.jsx';
+import SbpPayment from './pages/SbpPayment.jsx';
 import { PurchaseHeader, PurchaseFooter } from './components/PurchaseLayout.jsx';
 import '@fontsource-variable/inter';
 import './stylesheets/purchase.scss';
@@ -32,9 +33,9 @@ function RouteLayout() {
 
   return (
     <div className={isHome ? 'purchase-layout home-layout' : 'purchase-layout'}>
-      <PurchaseHeader seatPage={!isPurchase || pathname.endsWith('/tickets')} activePoster={!isHome} />
+      <PurchaseHeader activePoster={!isHome && !pathname.endsWith('/checkout') && !pathname.endsWith('/success') && !pathname.endsWith('/sbp')} />
       {isPurchase ? <Outlet /> : <main id="content" className="purchase-main"><Outlet /></main>}
-      <PurchaseFooter compact={compactFooter} light={isHome} />
+      <PurchaseFooter compact={compactFooter} />
     </div>
   );
 }
@@ -58,6 +59,7 @@ createRoot(document.getElementById('app')).render(
         <Route path="spectacles/dachniki/tickets" element={<Purchase />}>
           <Route index element={<SeatsPage />} />
           <Route path="checkout" element={<Checkout />} />
+          <Route path="sbp" element={<SbpPayment />} />
           <Route path="success" element={<PurchaseSuccess />} />
         </Route>
         <Route path="*" element={<NotFound />} />

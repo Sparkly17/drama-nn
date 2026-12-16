@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { formatPrice } from '../repertoire.js';
 import { OrderSummary, purchasePath } from './Purchase.jsx';
+import { BookingExpired, PaymentSteps } from '../components/PaymentLayout.jsx';
 
-const showPage = '/spectacles/dachniki#dates';
 const paymentMethods = [
   ['sbp', 'СБП', 'Через приложение банка'],
   ['card', 'Банковская карта', 'Visa, Мир, Mastercard — по правилам сервиса'],
@@ -24,15 +24,10 @@ export default function Checkout() {
   const [promo, setPromo] = useState(null);
   const [promoError, setPromoError] = useState(false);
   const [status, setStatus] = useState('');
-  const [expiredDismissed, setExpiredDismissed] = useState(false);
-  const [expiryWarningDismissed, setExpiryWarningDismissed] = useState(false);
   const [triedDemoError, setTriedDemoError] = useState(false);
   const timeout = useRef(null);
-  const dialog = useRef(null);
   const discount = Math.min(order.total, promo?.amount || 0);
   const expired = order.seconds === 0;
-  const expiring = !expired && order.seconds <= 60;
-  const showBookingNotice = expired ? !expiredDismissed : expiring && !expiryWarningDismissed;
 
   useEffect(() => {
     document.title = 'Оформление заказа — Дачники';
@@ -40,13 +35,10 @@ export default function Checkout() {
   }, []);
 
   useEffect(() => {
-    if (showBookingNotice && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [showBookingNotice]);
-
-  useEffect(() => {
     if (expired) window.clearTimeout(timeout.current);
   }, [expired]);
 
+  if (order.receipt) return <Navigate to={purchasePath + '/success' + order.query} replace />;
   if (!order.seats.length) return <Navigate to={order.seatUrl} replace />;
 
   function applyCode() {
@@ -58,7 +50,7 @@ export default function Checkout() {
 
   function pay(event) {
     event.preventDefault();
-    if (expired || status === 'pending') return;
+    if (Date.now() >= order.deadline || status === 'pending') return;
     const values = new FormData(event.currentTarget);
     const issues = {};
 
@@ -75,8 +67,14 @@ export default function Checkout() {
       event.currentTarget.querySelector('[name="' + firstField + '"]')?.focus();
       return;
     }
+    if (method === 'sbp' && order.total > discount) {
+      order.setSbp({ total: order.total - discount, deadline: Math.min(order.deadline, Date.now() + 10 * 60 * 1000) });
+      navigate(purchasePath + '/sbp' + order.query);
+      return;
+    }
     setStatus('pending');
     timeout.current = window.setTimeout(() => {
+      if (Date.now() >= order.deadline) return;
       if (search.get('payment') === 'error' && !triedDemoError) {
         setTriedDemoError(true);
         setStatus('error');
@@ -87,23 +85,10 @@ export default function Checkout() {
     }, 850);
   }
 
-  function returnToSeats() {
-    order.clearOrder();
-    navigate(order.seatUrl);
-  }
-
-  function dismissNotice() {
-    if (expired) setExpiredDismissed(true);
-    else setExpiryWarningDismissed(true);
-    dialog.current?.close();
-  }
-
   return (
     <section className="purchase-width purchase-checkout">
-      <div className="purchase-top">
-        <h1>Оформление заказа</h1>
-        <Link to={order.seatUrl}>← Вернуться на сайт театра</Link>
-      </div>
+      <PaymentSteps order={order} />
+      <h1>Оформление заказа</h1>
       <form className="checkout-grid" onSubmit={pay} noValidate>
         <div className="checkout-fields">
           {status === 'error' && (
@@ -171,29 +156,18 @@ export default function Checkout() {
         </div>
 
         <OrderSummary order={order} checkout discount={discount} discountLabel={promo?.label}>
-          <button type="submit" className={'button purchase-pay' + (status === 'pending' && !expired ? ' purchase-processing' : '')}
+          <button type="submit" className={'button purchase-pay' + (expired ? ' purchase-inactive' : status === 'pending' ? ' purchase-processing' : '')}
             disabled={expired || status === 'pending'}>
             {status === 'pending' && !expired
               ? <><img src="./purchase/spinner.svg" alt="" />Загрузка...</>
               : 'Оплатить ' + formatPrice(order.total - discount)}
           </button>
+          {expired && <Link className="button button-outline purchase-reselect" to={order.seatUrl}>Выбрать заново</Link>}
           <p className="purchase-checkout-notice">Демонстрационная оплата. Деньги не списываются.</p>
         </OrderSummary>
       </form>
 
-      {showBookingNotice && (
-        <dialog ref={dialog} className="purchase-dialog" onCancel={dismissNotice} aria-labelledby="booking-status">
-          <button type="button" className="seat-preview-close" aria-label="Закрыть" onClick={dismissNotice}><img src="./purchase/close.svg" alt="" /></button>
-          <h2 id="booking-status">{expired ? 'Время брони закончилось' : 'Время брони заканчивается'}</h2>
-          <p>{expired ? 'Места держались 15 минут, теперь они снова в продаже. Если они ещё свободны, выберите их заново.' : 'До окончания брони осталась минута. Завершите оформление заказа.'}</p>
-          <div className="purchase-actions">
-            <Link to={showPage} className="button button-outline">К спектаклю</Link>
-            {expired
-              ? <button type="button" className="button" onClick={returnToSeats}>Выбрать заново</button>
-              : <button type="button" className="button" onClick={dismissNotice}>Продолжить</button>}
-          </div>
-        </dialog>
-      )}
+      {expired && <BookingExpired order={order} />}
     </section>
   );
 }

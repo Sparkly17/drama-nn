@@ -1,3 +1,11 @@
+@font-face {
+  font-family: Inra;
+  src: url('../assets/Inra.otf') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   font-family: 'Inter Variable', Arial, Helvetica, sans-serif;
   color: #141c30;
@@ -123,4 +131,17 @@ p { line-height: 1.5; }
   .container { width: calc(100% - 32px); }
   .navigation { gap: 10px; font-size: 12px; }
   .footer-content { grid-template-columns: 1fr; gap: 22px; }
+}
+
+.purchase-main h1,
+.purchase-main .section-heading > h2,
+.purchase-main .show-content section > h2,
+.purchase-main .show-overview h2,
+.purchase-main .poster-event-info h2,
+.purchase-main .purchase-success section > h2,
+.purchase-main .purchase-receipt h2 {
+  font-family: Inra, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: normal;
+  -webkit-text-stroke: 0.1px currentColor;
 }

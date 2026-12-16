@@ -9,20 +9,18 @@ const footerGroups = [
   ['Официальная информация', [['Документы', '/about'], ['Независимая оценка качества', '/about']]],
 ];
 
-export function PurchaseHeader({ seatPage, activePoster = true }) {
+export function PurchaseHeader({ activePoster = true }) {
   return (
     <header className="purchase-header">
       <div className="purchase-width purchase-header-inner">
         <nav aria-label="Основная навигация">
-          <Link className={seatPage && activePoster ? 'purchase-current' : undefined} to="/afisha">Афиша</Link>
+          <Link className={activePoster ? 'purchase-current' : undefined} to="/afisha">Афиша</Link>
           <Link to="/#visitors">Посетителям</Link>
           <Link to="/#contacts">Театр</Link>
-          <Link to="/#news">Медиа</Link>
         </nav>
-        {!seatPage && <Link className="purchase-logo" to="/" aria-label="На главную">ЛОГО</Link>}
+        <Link className="purchase-logo" to="/" aria-label="На главную"><img src="./purchase/figma-theatre-logo.png" alt="" width="102" height="62" /></Link>
         <div className="purchase-header-actions">
           <Link to="/afisha">Поиск</Link>
-          <a href={theatre}>Версия для слабовидящих</a>
           <Link className="button" to="/afisha">Купить билет</Link>
         </div>
       </div>
@@ -30,9 +28,9 @@ export function PurchaseHeader({ seatPage, activePoster = true }) {
   );
 }
 
-export function PurchaseFooter({ compact = false, light = false }) {
+export function PurchaseFooter({ compact = false }) {
   return (
-    <footer id="contacts" className={'purchase-footer' + (compact ? ' purchase-footer-poster' : '') + (light ? ' home-footer' : '')}>
+    <footer id="contacts" className={'purchase-footer' + (compact ? ' purchase-footer-poster' : '')}>
       <div className="purchase-width">
         <div className={'purchase-footer-grid' + (compact ? ' purchase-footer-compact' : '')}>
           {footerGroups.filter(([title]) => !compact || title !== 'Медиа').map(([title, links]) => (
@@ -42,12 +40,7 @@ export function PurchaseFooter({ compact = false, light = false }) {
             </div>
           ))}
         </div>
-        {light ? (
-          <div className="home-footer-base">
-            <p>Нижегородский театр драмы им. М. Горького · ул. Большая Покровская, 13</p>
-            <img src="./purchase/home-social.svg" alt="" />
-          </div>
-        ) : <Link to="/">Театр драмы</Link>}
+        <p className="purchase-footer-copy">© Нижегородский государственный академический театр драмы</p>
       </div>
     </footer>
   );
