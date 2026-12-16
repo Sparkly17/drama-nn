@@ -16,6 +16,15 @@ const dates = [
   ['oct-31-dachniki', '2026-10-31', '18:00'],
   ['nov-07-dachniki', '2026-11-07', '19:00'],
 ];
+const seatViewPhotos = {
+  161: 'amphitheatre-6-15',
+  250: 'balcony-1-10',
+  341: 'mezzanine-8-1',
+  394: 'benoir-2-3',
+  457: 'parterre-2-11',
+  690: 'parterre-13-8',
+};
+
 const regions = [
   ['Партер', 438, 98],
   ['Ложи бенуара', 438, 356],
@@ -276,6 +285,7 @@ export function SeatsPage() {
   const loading = loadedDate !== order.date[0];
   const [preview, setPreview] = useState(null);
   const seat = preview?.seat;
+  const seatPhoto = seatViewPhotos[seat?.id];
   const previewPanel = useRef(null);
   const [zone, setZone] = useState('');
   const [guide, setGuide] = useState(false);
@@ -395,7 +405,12 @@ export function SeatsPage() {
                 </button>
                 <h2 id="seat-preview-title">{seatTitle(seat)}</h2>
                 <p className="purchase-date-label">{seat.section}{seat.section === 'Партер' && seat.number >= 9 && seat.number <= 12 ? ', у центрального прохода' : ''}</p>
-                <div className="seat-preview-view" aria-label="Область предпросмотра вида на сцену" />
+                {seatPhoto ? (
+                  <figure className="seat-preview-figure">
+                    <img className="seat-preview-view" src={'./photos/seat-views/' + seatPhoto + '.webp'} alt={'Вид на сцену: ' + seatTitle(seat)} />
+                    <figcaption>Примерный вид на сцену · AI-визуализация</figcaption>
+                  </figure>
+                ) : <p className="seat-preview-unavailable">Для этого места пока нет изображения.</p>}
                 <strong className="seat-preview-price">{formatPrice(seat.price)}</strong>
                 <p className="seat-preview-caption">Чем хорошо это место</p>
                 <ul>

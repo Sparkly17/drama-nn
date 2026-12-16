@@ -110,7 +110,11 @@
 .seat-preview-compact .seat-preview-close { top: 8px; right: 6px; width: 24px; height: 24px; }
 .seat-preview-compact .purchase-actions .button { min-width: 100%; padding-inline: 8px; }
 .seat-preview-close { position: absolute; top: 19px; right: 19px; width: 28px; height: 28px; }
-.seat-preview-view { margin: 16px 0; border-radius: 4px; background: var(--purchase-ink); aspect-ratio: 330 / 188; }
+.seat-preview-figure { margin: 16px 0; }
+.seat-preview-view { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; background: var(--purchase-ink); }
+.seat-preview-figure figcaption, .seat-preview-unavailable { color: var(--purchase-muted); font-size: 12px; }
+.seat-preview-figure figcaption { margin-top: 6px; }
+.seat-preview-unavailable { margin: 16px 0; }
 .seat-preview-caption { margin: 16px 0; font-size: 14px; font-weight: 500; }
 .seat-preview ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .seat-preview li, .seat-preview-hint { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
