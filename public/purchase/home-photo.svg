@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/photo">
+<rect width="160" height="160" fill="white"/>
+<path id="Vector" d="M26.6667 26.6667H133.333C140.697 26.6667 146.667 32.6362 146.667 40V120C146.667 127.364 140.697 133.333 133.333 133.333H26.6667C19.3029 133.333 13.3333 127.364 13.3333 120V40C13.3333 32.6362 19.3029 26.6667 26.6667 26.6667Z" stroke-width="3" stroke="#CBD5E5"/>
+<path id="Vector_2" d="M53.3333 76.6667C60.6971 76.6667 66.6667 70.6971 66.6667 63.3333C66.6667 55.9695 60.6971 50 53.3333 50C45.9695 50 40 55.9695 40 63.3333C40 70.6971 45.9695 76.6667 53.3333 76.6667Z" fill="#CBD5E5"/>
+<path id="Vector_3" d="M20 120L60 80L90 110L110 90L146.667 126.667" stroke-width="3" stroke-linejoin="round" stroke="#CBD5E5"/>
+</g>
+</svg>
