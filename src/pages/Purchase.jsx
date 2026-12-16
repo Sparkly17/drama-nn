@@ -1,5 +1,5 @@
 import RelatedShows from '../components/RelatedShows.jsx';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useOutletContext, useSearchParams } from 'react-router-dom';
 import { formatDate, formatPrice } from '../repertoire.js';
 import { boxLabels, purchaseSeats, rowLabels } from '../purchaseHall.js';
@@ -195,7 +195,7 @@ function SeatMap({ order, active, onSeat, onZone }) {
                 onPointerLeave={() => setTooltip(null)}
                 onFocus={(event) => showTooltip(seat, event.currentTarget)}
                 onBlur={() => setTooltip(null)}
-                onClick={(event) => { setTooltip(null); onSeat(seat, event.currentTarget); }}
+                onClick={(event) => { setTooltip(null); onSeat(seat, event.currentTarget, event.detail > 0 ? event : null); }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSeat(seat, event.currentTarget); }
                 }}>
@@ -224,12 +224,59 @@ function SeatMap({ order, active, onSeat, onZone }) {
   );
 }
 
+function positionSeatPreview(panel, anchor) {
+  const edge = 12;
+  const gap = 16;
+  const maxWidth = 380;
+  const minSideWidth = 120;
+  const viewport = window.visualViewport;
+  const viewportLeft = viewport?.offsetLeft || 0;
+  const viewportTop = viewport?.offsetTop || 0;
+  const viewportWidth = viewport?.width || document.documentElement.clientWidth;
+  const viewportHeight = viewport?.height || window.innerHeight;
+  const leftEdge = viewportLeft + edge;
+  const topEdge = viewportTop + edge;
+  const rightEdge = viewportLeft + viewportWidth - edge;
+  const bottomEdge = viewportTop + viewportHeight - edge;
+  const target = anchor.trigger.getBoundingClientRect();
+  const x = Math.max(leftEdge, Math.min(target.left + anchor.offsetX, rightEdge));
+  const y = Math.max(topEdge, Math.min(target.top + anchor.offsetY, bottomEdge));
+
+  const leftSpace = x - gap - leftEdge;
+  const rightSpace = rightEdge - x - gap;
+  const placeRight = rightSpace >= maxWidth || rightSpace >= leftSpace;
+  const sideWidth = placeRight ? rightSpace : leftSpace;
+  const placeBeside = sideWidth >= minSideWidth;
+  const spaceAbove = y - gap - topEdge;
+  const spaceBelow = bottomEdge - y - gap;
+  const placeBelow = spaceBelow >= spaceAbove;
+  const width = Math.min(maxWidth, placeBeside ? sideWidth : rightEdge - leftEdge);
+  const heightLimit = placeBeside ? bottomEdge - topEdge : Math.max(spaceBelow, spaceAbove);
+
+  panel.classList.toggle('seat-preview-compact', width < 260);
+  panel.style.width = width + 'px';
+  panel.style.maxHeight = heightLimit + 'px';
+
+  const height = panel.getBoundingClientRect().height;
+  const left = placeBeside
+    ? placeRight ? x + gap : x - gap - width
+    : Math.max(leftEdge, Math.min(x - width / 2, rightEdge - width));
+  const top = placeBeside
+    ? Math.max(topEdge, Math.min(y - 24, bottomEdge - height))
+    : placeBelow ? y + gap : y - gap - height;
+
+  panel.style.left = left + 'px';
+  panel.style.top = top + 'px';
+}
+
 export function SeatsPage() {
   const reservation = useOutletContext();
   const order = reservation.seconds === 0 || reservation.receipt ? { ...reservation, seats: [], total: 0 } : reservation;
   const [loadedDate, setLoadedDate] = useState(null);
   const loading = loadedDate !== order.date[0];
-  const [seat, setSeat] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const seat = preview?.seat;
+  const previewPanel = useRef(null);
   const [zone, setZone] = useState('');
   const [guide, setGuide] = useState(false);
   const closeTarget = useRef(null);
@@ -238,23 +285,53 @@ export function SeatsPage() {
 
   useEffect(() => {
     document.title = 'Выбор мест — Дачники';
-    if (seat) closeButton.current?.focus();
-  }, [seat]);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!preview) return;
+    const panel = previewPanel.current;
+    const viewport = window.visualViewport;
+    const reposition = (event) => {
+      if (event?.target === panel) return;
+      positionSeatPreview(panel, preview);
+    };
+
+    panel.scrollTop = 0;
+    reposition();
+    closeButton.current?.focus({ preventScroll: true });
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+    viewport?.addEventListener('resize', reposition);
+    viewport?.addEventListener('scroll', reposition);
+
+    return () => {
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+      viewport?.removeEventListener('resize', reposition);
+      viewport?.removeEventListener('scroll', reposition);
+    };
+  }, [preview]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoadedDate(order.date[0]), 650);
     return () => window.clearTimeout(timer);
   }, [order.date]);
 
-  function openSeat(item, trigger) {
+  function openSeat(item, trigger, pointer) {
+    const bounds = trigger.getBoundingClientRect();
     setZone('');
     closeTarget.current = trigger;
-    setSeat(item);
+    setPreview({
+      seat: item,
+      trigger,
+      offsetX: pointer ? pointer.clientX - bounds.left : bounds.width / 2,
+      offsetY: pointer ? pointer.clientY - bounds.top : bounds.height / 2,
+    });
   }
 
   function closeSeat() {
-    setSeat(null);
-    closeTarget.current?.focus();
+    setPreview(null);
+    closeTarget.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -298,7 +375,7 @@ export function SeatsPage() {
                 <span>Загружаем схему зала и свободные места…</span>
               </div>
             ) : <SeatMap order={order} active={seat} onSeat={openSeat} onZone={(name) => {
-              setSeat(null);
+              setPreview(null);
               setZone(zone === name ? '' : name);
             }} />}
             {!loading && zone && <div className="map-zone-note" role="status">
@@ -311,7 +388,7 @@ export function SeatsPage() {
               {zone === 'Партер' && <p className="seat-preview-hint"><img src={asset('info')} alt="" />В рядах 1–7 сцена видна лучше всего</p>}
             </div>}
             {seat && (
-              <section className="seat-preview" aria-labelledby="seat-preview-title"
+              <section ref={previewPanel} className="seat-preview" aria-labelledby="seat-preview-title"
                 onKeyDown={(event) => { if (event.key === 'Escape') closeSeat(); }}>
                 <button className="seat-preview-close" ref={closeButton} type="button" aria-label="Закрыть карточку места" onClick={closeSeat}>
                   <img src={asset('close')} alt="" />

@@ -103,8 +103,12 @@
 .map-tooltip span { font-size: 12px; opacity: .75; }
 .map-zone-note { top: 19%; left: 29%; width: min(360px, 68%); padding: 24px; background: white; }
 .map-zone-note .seat-preview-hint { margin: 15px 0 0; }
-.seat-preview { top: 23%; left: 38%; width: min(380px, 62%); padding: 24px; }
+.seat-preview { position: fixed; z-index: 5; padding: 24px; overflow-y: auto; overscroll-behavior: contain; }
 .seat-preview h2 { padding-right: 20px; }
+.seat-preview-compact { padding: 12px; overflow-wrap: anywhere; }
+.seat-preview-compact h2 { font-size: 15px; line-height: 20px; }
+.seat-preview-compact .seat-preview-close { top: 8px; right: 6px; width: 24px; height: 24px; }
+.seat-preview-compact .purchase-actions .button { min-width: 100%; padding-inline: 8px; }
 .seat-preview-close { position: absolute; top: 19px; right: 19px; width: 28px; height: 28px; }
 .seat-preview-view { margin: 16px 0; border-radius: 4px; background: var(--purchase-ink); aspect-ratio: 330 / 188; }
 .seat-preview-caption { margin: 16px 0; font-size: 14px; font-weight: 500; }
@@ -206,7 +210,6 @@
   .purchase-map-viewport { min-height: 280px; }
   .purchase-map-plan { min-width: 570px; }
   .purchase-header-actions a:not(.button) { display: none; }
-  .seat-preview { position: relative; top: auto; left: auto; width: 100%; margin-top: 12px; }
 }
 
 @media (max-width: 560px) {
