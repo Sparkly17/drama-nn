@@ -18,10 +18,14 @@ const dates = [
 ];
 const seatViewPhotos = {
   161: 'amphitheatre-6-15',
+  233: 'amphitheatre-9-9',
   250: 'balcony-1-10',
+  291: 'balcony-3-51',
   341: 'mezzanine-8-1',
   394: 'benoir-2-3',
   457: 'parterre-2-11',
+  558: 'parterre-7-4',
+  574: 'parterre-7-20',
   690: 'parterre-13-8',
 };
 
