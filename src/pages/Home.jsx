@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="figma-home">
       <section className="home-featured">
-        <img className="home-featured-photo" src="./photos/na-dne-3.jpg" alt="" fetchPriority="high" />
+        <img className="home-featured-photo" src="./photos/figma-na-dne-banner.webp" alt="" fetchPriority="high" />
         <div className="purchase-width home-featured-inner">
           <div className="home-featured-copy">
             <span className="home-premiere">ПРЕМЬЕРА</span>
