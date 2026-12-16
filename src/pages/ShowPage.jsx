@@ -47,7 +47,7 @@ export default function ShowPage() {
   return (
     <div className="figma-show">
       <section className="show-featured">
-        <img src="/photos/figma-dachniki-hero.png" alt="" fetchPriority="high" />
+        <img src="./photos/figma-dachniki-hero.png" alt="" fetchPriority="high" />
         <div className="purchase-width show-featured-content">
           <p className="show-breadcrumb"><Link to="/">Главная</Link> / <Link to="/afisha">Афиша</Link> / Дачники</p>
           <div className="show-featured-title">
@@ -95,7 +95,7 @@ export default function ShowPage() {
           <ul className="show-cast-list">
             {cast.map(([name, role], index) => (
               <li key={name}>
-                <img src={'/photos/figma-dachniki-cast-' + (index + 1) + '.png'} alt="" loading="lazy" />
+                <img src={'./photos/figma-dachniki-cast-' + (index + 1) + '.png'} alt="" loading="lazy" />
                 <strong>{name}</strong><span>{role}</span>
               </li>
             ))}
@@ -105,9 +105,9 @@ export default function ShowPage() {
         <section id="show-gallery">
           <h2>Фото и видео</h2>
           <div className="show-gallery">
-            <div className="show-gallery-main"><img src="/photos/figma-dachniki-gallery.png" alt="Фото постановки «Дачники»" loading="lazy" /><span>▸ Видео</span></div>
-            <img src="/photos/figma-dachniki.png" alt="Актёры на сцене" loading="lazy" />
-            <div className="show-gallery-close-up"><img src="/photos/figma-dachniki.png" alt="Крупный план артиста" loading="lazy" /></div>
+            <div className="show-gallery-main"><img src="./photos/figma-dachniki-gallery.png" alt="Фото постановки «Дачники»" loading="lazy" /><span>▸ Видео</span></div>
+            <img src="./photos/figma-dachniki.png" alt="Актёры на сцене" loading="lazy" />
+            <div className="show-gallery-close-up"><img src="./photos/figma-dachniki.png" alt="Крупный план артиста" loading="lazy" /></div>
           </div>
         </section>
 
@@ -116,7 +116,7 @@ export default function ShowPage() {
           <div className="show-related">
             {related.map(([title, description, image]) => (
               <article key={title}>
-                <img src={'/photos/figma-' + image + '.png'} alt="" loading="lazy" />
+                <img src={'./photos/figma-' + image + '.png'} alt="" loading="lazy" />
                 <h3>{title}</h3><p>{description}</p>
               </article>
             ))}

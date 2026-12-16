@@ -45,7 +45,7 @@ export function PurchaseFooter({ compact = false, light = false }) {
         {light ? (
           <div className="home-footer-base">
             <p>Нижегородский театр драмы им. М. Горького · ул. Большая Покровская, 13</p>
-            <img src="/purchase/home-social.svg" alt="" />
+            <img src="./purchase/home-social.svg" alt="" />
           </div>
         ) : <Link to="/">Театр драмы</Link>}
       </div>

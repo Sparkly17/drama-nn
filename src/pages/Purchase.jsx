@@ -28,7 +28,7 @@ const prices = [700, 800, 900, 1100, 1300, 1500].map((price, index) => ({
 }));
 
 function asset(name) {
-  return '/purchase/' + name + '.svg';
+  return './purchase/' + name + '.svg';
 }
 
 export function seatTitle(seat) {

@@ -9,8 +9,8 @@ export const shows = [
     stage: 'Большая сцена',
     price: 800,
     pushkin: true,
-    image: '/photos/figma-na-dne.png',
-    gallery: ['/photos/na-dne.jpg', '/photos/na-dne-2.jpg', '/photos/na-dne-3.jpg'],
+    image: './photos/figma-na-dne.png',
+    gallery: ['./photos/na-dne.jpg', './photos/na-dne-2.jpg', './photos/na-dne-3.jpg'],
     description: 'В ночлежке встречаются люди, которых судьба оставила за порогом привычной жизни. Появление странника Луки заставляет каждого из них по-своему ответить на вопрос: что важнее человеку — правда или надежда?',
     credits: [['Режиссёр-постановщик', 'Валерий Саркисов'], ['Художник по костюмам', 'Андрей Климов']],
     cast: [['Сергей Блохин', 'Сатин'], ['Юрий Котов', 'Актёр'], ['Анатолий Фирстов', 'Лука'], ['Александр Сучков', 'Барон']],
@@ -25,7 +25,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 700,
     pushkin: false,
-    image: '/photos/figma-meshchane.png',
+    image: './photos/figma-meshchane.png',
   },
   {
     id: 'dachniki',
@@ -38,7 +38,7 @@ export const shows = [
     price: 600,
     pushkin: false,
     hasDetails: true,
-    image: '/photos/figma-dachniki.png',
+    image: './photos/figma-dachniki.png',
     description: 'Летом за городом собирается компания знакомых. Разговоры на даче постепенно обнажают разногласия о том, что каждый из них хочет от жизни.',
   },
   {
@@ -51,7 +51,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 900,
     pushkin: false,
-    image: '/photos/figma-egor-bulychov.png',
+    image: './photos/figma-egor-bulychov.png',
   },
   {
     id: 'tri-sestry',
@@ -62,7 +62,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 900,
     pushkin: true,
-    image: '/photos/tri-sestry.jpg',
+    image: './photos/tri-sestry.jpg',
     description: 'Ольга, Маша и Ирина мечтают вернуться в Москву. Пока они строят планы, жизнь в провинциальном городе меняет их отношения и представления о будущем.',
   },
   {
@@ -74,7 +74,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 800,
     pushkin: true,
-    image: '/photos/zhenitba.jpg',
+    image: './photos/zhenitba.jpg',
     description: 'Сваха собирает претендентов на руку Агафьи Тихоновны. Подколёсин почти решается жениться, но чем ближе свадьба, тем труднее сделать последний шаг.',
   },
   {
@@ -86,7 +86,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 1000,
     pushkin: true,
-    image: '/photos/pavel.jpg',
+    image: './photos/pavel.jpg',
     description: 'Историческая драма о последних днях Павла I. При дворе, где личное переплетается с государственным, император всё меньше знает, кому может доверять.',
   },
   {
@@ -98,7 +98,7 @@ export const shows = [
     stage: 'Большая сцена',
     price: 900,
     pushkin: false,
-    image: '/photos/bestoloch.jpg',
+    image: './photos/bestoloch.jpg',
     description: 'Попытка устроить вечер по собственному плану превращается в череду недоразумений. Пока гости пытаются сохранить секреты, хозяйка положения меняется с каждой новой дверью.',
   },
 ];

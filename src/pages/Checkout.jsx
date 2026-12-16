@@ -108,7 +108,7 @@ export default function Checkout() {
         <div className="checkout-fields">
           {status === 'error' && (
             <div className="checkout-message checkout-error" role="alert">
-              <img src="/purchase/error.svg" alt="" />
+              <img src="./purchase/error.svg" alt="" />
               <div><strong>Оплата не прошла</strong><p>Попробуйте ещё раз или выберите другой способ оплаты. Время брони продолжает идти.</p></div>
             </div>
           )}
@@ -136,7 +136,7 @@ export default function Checkout() {
             {paymentMethods.map(([value, name, description]) => (
               <label className="checkout-method" key={value}>
                 <input type="radio" name="method" value={value} checked={method === value} onChange={() => setMethod(value)} />
-                <img src={'/purchase/radio-' + (method === value ? 'on' : 'off') + '.svg'} alt="" />
+                <img src={'./purchase/radio-' + (method === value ? 'on' : 'off') + '.svg'} alt="" />
                 <div><strong>{name}</strong><span>{description}</span></div>
               </label>
             ))}
@@ -157,7 +157,7 @@ export default function Checkout() {
             </div>
             {promoError && <p className="field-error" role="alert">Промокод или сертификат не найден или срок его действия истёк</p>}
             {promo && <div className="checkout-message checkout-applied" role="status">
-              <img src="/purchase/check.svg" alt="" /><div><strong>{promo.title}</strong><p>Скидка {formatPrice(discount)} учтена в сумме заказа.</p></div>
+              <img src="./purchase/check.svg" alt="" /><div><strong>{promo.title}</strong><p>Скидка {formatPrice(discount)} учтена в сумме заказа.</p></div>
             </div>}
           </fieldset>
 
@@ -174,7 +174,7 @@ export default function Checkout() {
           <button type="submit" className={'button purchase-pay' + (status === 'pending' && !expired ? ' purchase-processing' : '')}
             disabled={expired || status === 'pending'}>
             {status === 'pending' && !expired
-              ? <><img src="/purchase/spinner.svg" alt="" />Загрузка...</>
+              ? <><img src="./purchase/spinner.svg" alt="" />Загрузка...</>
               : 'Оплатить ' + formatPrice(order.total - discount)}
           </button>
           <p className="purchase-checkout-notice">Демонстрационная оплата. Деньги не списываются.</p>
@@ -183,7 +183,7 @@ export default function Checkout() {
 
       {showBookingNotice && (
         <dialog ref={dialog} className="purchase-dialog" onCancel={dismissNotice} aria-labelledby="booking-status">
-          <button type="button" className="seat-preview-close" aria-label="Закрыть" onClick={dismissNotice}><img src="/purchase/close.svg" alt="" /></button>
+          <button type="button" className="seat-preview-close" aria-label="Закрыть" onClick={dismissNotice}><img src="./purchase/close.svg" alt="" /></button>
           <h2 id="booking-status">{expired ? 'Время брони закончилось' : 'Время брони заканчивается'}</h2>
           <p>{expired ? 'Места держались 15 минут, теперь они снова в продаже. Если они ещё свободны, выберите их заново.' : 'До окончания брони осталась минута. Завершите оформление заказа.'}</p>
           <div className="purchase-actions">

@@ -15,7 +15,7 @@ const october = [
 export const posterSchedule = [
   ...october.map(([date, time, title, genre, age, price, pushkin, image, ticketSession]) => ({
     id: title + date, date, time, title, genre, age, price, pushkin,
-    image: '/photos/figma-' + image + '.png', ticketSession,
+    image: './photos/figma-' + image + '.png', ticketSession,
   })),
   ...sessions.filter((session) => session.date >= '2027-01-01').map((session) => {
     const show = shows.find((item) => item.id === session.showId);

@@ -61,7 +61,7 @@ export default function UpcomingShows() {
                   </div>
                   <div className="show-card-media">
                     <div className="card-cover">
-                      {show.image && <img src={session.date.slice(0, 7) === '2026-10' ? '/photos/figma-home-' + show.id + '.png' : show.image} alt="" loading="lazy" />}
+                      {show.image && <img src={session.date.slice(0, 7) === '2026-10' ? './photos/figma-home-' + show.id + '.png' : show.image} alt="" loading="lazy" />}
                       {show.hasDetails ? (
                         <Link to={'/spectacles/dachniki/tickets?session=' + session.id} aria-label={'Купить билет на спектакль «' + show.title + '»'}>
                           Купить билет

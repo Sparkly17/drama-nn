@@ -32,8 +32,8 @@ export default function Home() {
             <button type="button" className="button button-outline home-static-button" disabled>Подробнее</button>
           </div>
         </div>
-        <img className="home-featured-placeholder" src="/purchase/home-photo.svg" alt="" />
-        <img className="home-featured-indicator" src="/purchase/home-slider.svg" alt="" />
+        <img className="home-featured-placeholder" src="./purchase/home-photo.svg" alt="" />
+        <img className="home-featured-indicator" src="./purchase/home-slider.svg" alt="" />
         <div className="home-featured-arrows">
           <button type="button" disabled aria-label="Предыдущий спектакль">←</button>
           <button type="button" disabled aria-label="Следующий спектакль">→</button>
@@ -47,7 +47,7 @@ export default function Home() {
         <div className="visitor-grid">
           {visitors.map(([title, description, href]) => (
             <article key={title} className="visitor-card">
-              <img src="/purchase/home-visitor.svg" alt="" />
+              <img src="./purchase/home-visitor.svg" alt="" />
               <h3>{title}</h3>
               <p>{description}</p>
               {href.startsWith('/') ?
@@ -66,7 +66,7 @@ export default function Home() {
         <div className="news-grid">
           {news.map(([date, title, image]) => (
             <article key={title}>
-              <img src={'/photos/figma-' + image + '.png'} alt="" loading="lazy" />
+              <img src={'./photos/figma-' + image + '.png'} alt="" loading="lazy" />
               <p>{date}</p>
               <h3>{title}</h3>
             </article>

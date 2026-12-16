@@ -123,8 +123,8 @@ export default function Poster() {
         <div className="poster-calendar-head">
           <strong>{month}</strong>
           <div className="poster-calendar-arrows">
-            <button type="button" aria-label="Предыдущие даты" onClick={() => shiftDates(-14)}><img src="/purchase/afisha-prev.svg" alt="" /></button>
-            <button type="button" aria-label="Следующие даты" onClick={() => shiftDates(14)}><img src="/purchase/afisha-next.svg" alt="" /></button>
+            <button type="button" aria-label="Предыдущие даты" onClick={() => shiftDates(-14)}><img src="./purchase/afisha-prev.svg" alt="" /></button>
+            <button type="button" aria-label="Следующие даты" onClick={() => shiftDates(14)}><img src="./purchase/afisha-next.svg" alt="" /></button>
           </div>
         </div>
         <div className="poster-calendar-days" aria-label="Дни спектаклей">

@@ -1,0 +1,10 @@
+deploy-pages:
+  image: node:22-bookworm-slim
+  stage: deploy
+  script:
+    - npm ci
+    - npm run build
+  pages:
+    publish: dist
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
