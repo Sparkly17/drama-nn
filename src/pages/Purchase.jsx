@@ -37,9 +37,15 @@ const regions = [
   ['Ложи бельэтажа', 42, 235],
   ['Ложи бельэтажа', 824, 235],
 ];
+const availableSeats = purchaseSeats.filter((seat) => Object.hasOwn(seatViewPhotos, seat.id));
 const prices = [700, 800, 900, 1100, 1300, 1500].map((price, index) => ({
-  price, count: purchaseSeats.filter((seat) => seat.price === price).length, icon: 'legend-' + index,
-}));
+  price, count: availableSeats.filter((seat) => seat.price === price).length, icon: 'legend-' + index,
+})).filter(({ count }) => count > 0);
+
+function formatSeatCount(count) {
+  const label = { one: 'место', few: 'места', many: 'мест' }[ticketPlural.select(count)];
+  return count + ' ' + label;
+}
 
 function asset(name) {
   return './purchase/' + name + '.svg';
@@ -71,6 +77,7 @@ function PurchaseOrder({ date, search }) {
   }, [deadline, receipt]);
 
   function selectSeat(seat) {
+    if (!Object.hasOwn(seatViewPhotos, seat.id)) return;
     if (!seats.length || receipt || Date.now() >= deadline) {
       const currentTime = Date.now();
       setNow(currentTime);
@@ -198,6 +205,11 @@ function SeatMap({ order, active, onSeat, onZone }) {
             </g>
           ))}
           {purchaseSeats.map((seat) => {
+            if (!Object.hasOwn(seatViewPhotos, seat.id)) {
+              return <circle key={seat.id} className="map-seat-occupied" cx={seat.x} cy={seat.y} r="3.98"
+                role="img" aria-label={seatTitle(seat) + ' · Занято'} />;
+            }
+
             const selected = order.seats.some((item) => item.id === seat.id);
             const size = seat.dot === '6' ? 12.5231 : 7.96923;
             const label = seatTitle(seat) + ' · ' + formatPrice(seat.price);
@@ -371,15 +383,18 @@ export function SeatsPage() {
         <div className="purchase-seat-left">
           <div className="purchase-legend" role="group" aria-label="Свободные места и цены">
             <div className="purchase-legend-count">
-              <strong>{purchaseSeats.length - order.seats.length} из {purchaseSeats.length}</strong><span>мест свободно</span>
+              <strong>{availableSeats.length - order.seats.length} из {purchaseSeats.length}</strong><span>мест свободно</span>
             </div>
             <ul className="purchase-legend-prices">
               {prices.map(({ price, count, icon }) => (
                 <li key={price}><span className="purchase-legend-icon"><img src={asset(icon)} alt="" /></span><div>
                   <strong>{formatPrice(price)}</strong>
-                  <span>{count - order.seats.filter((item) => item.price === price).length} мест</span>
+                  <span>{formatSeatCount(count - order.seats.filter((item) => item.price === price).length)}</span>
                 </div></li>
               ))}
+              <li><span className="purchase-legend-icon"><span className="occupied-legend-dot" aria-hidden="true" /></span>
+                <div><strong>Занято</strong><span>{formatSeatCount(purchaseSeats.length - availableSeats.length)}</span></div>
+              </li>
             </ul>
           </div>
           <div className="purchase-map-area">

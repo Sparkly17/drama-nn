@@ -69,6 +69,8 @@
 .map-row-number { font-size: 5.692px; font-weight: 500; fill: var(--purchase-muted); }
 .map-small-label { font-size: 6.7px; font-weight: 500; fill: var(--purchase-muted); }
 .map-seat { cursor: pointer; outline: 0; }
+.map-seat-occupied { fill: #d3dae5; cursor: default; }
+.occupied-legend-dot { width: 14px; height: 14px; border-radius: 50%; background: #d3dae5; }
 .map-seat-ring { fill: transparent; stroke: transparent; stroke-width: 1.2; }
 .map-seat:hover .map-seat-ring, .map-seat:focus-visible .map-seat-ring, .map-seat-active .map-seat-ring { stroke: var(--purchase-blue); }
 .map-zoom-label { position: absolute; top: 15px; left: 15px; border: 1px solid var(--purchase-line); background: var(--purchase-panel); padding: 4px 8px; border-radius: 2px; color: var(--purchase-muted); font-size: 12px; }
