@@ -5,7 +5,7 @@
 
 .poster-tabs button, .poster-calendar button, .poster-filter {
   border: 1px solid var(--purchase-line);
-  border-radius: 2px;
+  border-radius: 4px;
   color: var(--purchase-ink);
   background: var(--purchase-panel);
 }
@@ -57,6 +57,7 @@
 
 .poster-results-list { padding: 0; margin: 32px 0 0; list-style: none; }
 .poster-event {
+  position: relative;
   display: grid;
   grid-template-columns: 96px 72px 176px minmax(0, 1fr) 100px max-content;
   align-items: center;
@@ -74,12 +75,16 @@
 .poster-event-info { gap: 8px; }
 .poster-event-info h2 { font-size: 28px; line-height: 1.15; }
 .poster-event-info p { color: var(--purchase-muted); font-size: 14px; line-height: 20px; }
-.poster-badge { background: var(--purchase-soft); color: var(--purchase-ink); border-radius: 2px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; }
+.poster-badge { background: var(--purchase-soft); color: var(--purchase-ink); border-radius: 4px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; }
 .poster-event-price { text-align: right; white-space: nowrap; font-weight: 500; line-height: 24px; }
-.poster-event .button.poster-ticket-disabled { opacity: 1; }
-.poster-event .poster-ticket-disabled:hover { background: var(--purchase-blue); }
+.poster-event-link::after { content: ''; position: absolute; inset: 0; }
+.poster-event-link:hover { text-decoration: none; }
+.poster-event .button { position: relative; }
+.poster-event:has(.poster-event-link):is(:hover, :focus-within) { border-bottom-color: var(--purchase-blue); }
+.poster-event:has(.poster-event-link) { transition: border-color .16s ease; }
+.poster-empty h2 { font-size: 28px; line-height: 1.15; }
 .poster-page .poster-more { min-width: 161px; margin-top: 32px; }
-.poster-empty { padding-block: 92px; text-align: center; }
+.poster-empty { margin-top: 32px; border: 1px dashed var(--purchase-line); padding: 92px 16px; text-align: center; }
 .poster-empty p { margin: 8px 0 24px; color: var(--purchase-muted); }
 .poster-empty > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .purchase-footer-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -124,7 +129,7 @@
 }
 
 .poster-skeleton .poster-event { grid-template-columns: 96px 72px 176px minmax(0, 1fr) 100px 148px; }
-.poster-skeleton i { display: block; min-height: 20px; border-radius: 2px; background: var(--purchase-panel); }
+.poster-skeleton i { display: block; min-height: 20px; border-radius: 4px; background: var(--purchase-panel); }
 .poster-skeleton .poster-event-date i:first-child { width: 56px; height: 28px; }
 .poster-skeleton .poster-event-date i:last-child { width: 72px; min-height: 12px; }
 .poster-skeleton .poster-event-info i { width: min(320px, 100%); height: 24px; }

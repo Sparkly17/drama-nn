@@ -67,8 +67,9 @@ export default function Checkout() {
       event.currentTarget.querySelector('[name="' + firstField + '"]')?.focus();
       return;
     }
+    const contacts = { email: values.get('email').trim(), phone: values.get('phone').trim() };
     if (method === 'sbp' && order.total > discount) {
-      order.setSbp({ total: order.total - discount, deadline: Math.min(order.deadline, Date.now() + 10 * 60 * 1000) });
+      order.setSbp({ contacts, total: order.total - discount, deadline: Math.min(order.deadline, Date.now() + 10 * 60 * 1000) });
       navigate(purchasePath + '/sbp' + order.query);
       return;
     }
@@ -79,7 +80,7 @@ export default function Checkout() {
         setTriedDemoError(true);
         setStatus('error');
       } else {
-        order.setReceipt({ seats: order.seats, total: order.total - discount });
+        order.setReceipt({ contacts, seats: order.seats, total: order.total - discount });
         navigate(purchasePath + '/success' + order.query, { replace: true });
       }
     }, 850);

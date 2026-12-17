@@ -24,23 +24,35 @@ const seatViewPhotos = {
   341: 'mezzanine-8-1',
   394: 'benoir-2-3',
   457: 'parterre-2-11',
-  558: 'parterre-7-4',
-  574: 'parterre-7-20',
+  558: 'parterre-7-20',
+  574: 'parterre-7-4',
   690: 'parterre-13-8',
 };
 
 const regions = [
-  ['Партер', 438, 98],
-  ['Ложи бенуара', 438, 356],
-  ['Балкон', 438, 449],
-  ['Амфитеатр', 438, 534],
-  ['Ложи бельэтажа', 42, 235],
-  ['Ложи бельэтажа', 824, 235],
+  ['Партер', 438, 98, 34],
+  ['Ложи бенуара', 438, 356, 47],
+  ['Балкон', 438, 449, 34],
+  ['Амфитеатр', 438, 534, 42],
+  ['Ложи бельэтажа', 42, 235, 32],
+  ['Ложи бельэтажа', 824, 235, 32],
 ];
-const availableSeats = purchaseSeats.filter((seat) => Object.hasOwn(seatViewPhotos, seat.id));
-const prices = [700, 800, 900, 1100, 1300, 1500].map((price, index) => ({
-  price, count: availableSeats.filter((seat) => seat.price === price).length, icon: 'legend-' + index,
-})).filter(({ count }) => count > 0);
+const zoneDetails = {
+  'Партер': ['Нижний ярус перед сценой. В центре вид открывается прямо на сцену.', 'parterre-7-4'],
+  'Ложи бенуара': ['Боковые ложи рядом с партером. Сцена видна под углом.', 'benoir-2-3'],
+  'Балкон': ['Места выше партера. Сцену видно сверху.', 'balcony-1-10'],
+  'Амфитеатр': ['Приподнятые ряды в глубине зала. Отсюда хорошо видна сцена целиком.', 'amphitheatre-6-15'],
+  'Ложи бельэтажа': ['Ложи на уровне бельэтажа. На сцену смотришь сверху и сбоку.', 'mezzanine-8-1'],
+};
+const priceLevels = [700, 800, 900, 1100, 1300, 1500];
+
+function seatStatus(seat, availability) {
+  if (availability === 'occupied') return 'occupied';
+  if (availability === 'mixed' && !Object.hasOwn(seatViewPhotos, seat.id)) {
+    return seat.price === 700 ? 'unavailable' : 'occupied';
+  }
+  return 'available';
+}
 
 function formatSeatCount(count) {
   const label = { one: 'место', few: 'места', many: 'мест' }[ticketPlural.select(count)];
@@ -58,10 +70,11 @@ export function seatTitle(seat) {
 export function Purchase() {
   const [search] = useSearchParams();
   const date = dates.find(([id]) => id === search.get('session')) || dates[0];
-  return <PurchaseOrder key={date[0]} date={date} search={search} />;
+  const availability = search.get('availability');
+  return <PurchaseOrder key={date[0] + ':' + availability} date={date} search={search} availability={availability} />;
 }
 
-function PurchaseOrder({ date, search }) {
+function PurchaseOrder({ date, search, availability }) {
   const [seats, setSeats] = useState([]);
   const [deadline, setDeadline] = useState(0);
   const [now, setNow] = useState(Date.now);
@@ -77,7 +90,7 @@ function PurchaseOrder({ date, search }) {
   }, [deadline, receipt]);
 
   function selectSeat(seat) {
-    if (!Object.hasOwn(seatViewPhotos, seat.id)) return;
+    if (seatStatus(seat, availability) !== 'available') return;
     if (!seats.length || receipt || Date.now() >= deadline) {
       const currentTime = Date.now();
       setNow(currentTime);
@@ -102,11 +115,17 @@ function PurchaseOrder({ date, search }) {
   }
 
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000));
+  function seatUrlFor(id) {
+    const params = new URLSearchParams({ session: id });
+    if (availability === 'mixed' || availability === 'occupied') params.set('availability', availability);
+    return purchasePath + '?' + params;
+  }
+
   const order = {
-    seats, date, dateLabel, selectSeat, removeSeat, clearOrder, receipt, setReceipt,
+    seats, availability, seatUrlFor, date, dateLabel, selectSeat, removeSeat, clearOrder, receipt, setReceipt,
     deadline, now, sbp, setSbp, seconds, total: seats.reduce((sum, seat) => sum + seat.price, 0),
     query: '?' + search.toString(),
-    seatUrl: purchasePath + '?session=' + date[0],
+    seatUrl: seatUrlFor(date[0]),
   };
   return <main className="purchase-main"><Outlet context={order} /></main>;
 }
@@ -146,7 +165,7 @@ export function OrderSummary({ order, checkout = false, loading = false, discoun
             </li>
           ))}
         </ul>
-      ) : loading ? <div className="purchase-loading-divider" /> : <p className="purchase-empty">Нажмите на свободное место на схеме</p>}
+      ) : loading ? <div className="purchase-loading-divider" /> : <p className="purchase-empty">{order.availability === 'occupied' ? 'На этот сеанс нет свободных мест' : 'Нажмите на свободное место на схеме'}</p>}
       {checkout && <p className="purchase-fee"><span>Сервисный сбор</span><span>0 ₽</span></p>}
       {discount > 0 && <p className="purchase-fee"><span>{discountLabel}</span><span>−{formatPrice(discount)}</span></p>}
       {order.seats.length > 0 && (
@@ -186,15 +205,18 @@ function SeatMap({ order, active, onSeat, onZone }) {
           <text x="437" y="32" fill="#fff" textAnchor="middle" className="map-stage-name">СЦЕНА</text>
           <text x="190" y="42" className="map-small-label">Левая сторона</text>
           <text x="632" y="42" className="map-small-label">Правая сторона</text>
-          {regions.map(([name, x, y]) => (
-            <g key={name + x} role="button" tabIndex={0} aria-label={'О зоне «' + name + '»'} className="map-zone"
-              onClick={() => onZone(name)} onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onZone(name); }
-              }}>
-              <rect x={x - 37} y={y - 10} width="74" height="16" fill="transparent" />
+          {regions.map(([name, x, y, iconOffset]) => (
+            <g key={name + x} className="map-zone">
               {name === 'Ложи бельэтажа'
                 ? <text x={x} y={y} textAnchor="middle"><tspan x={x}>ЛОЖИ</tspan><tspan x={x} dy="9">БЕЛЬЭТАЖА</tspan></text>
                 : <text x={x} y={y} textAnchor="middle">{name.toUpperCase()}</text>}
+              <g role="button" tabIndex={0} aria-label={'О зоне «' + name + '»'} className="map-zone-info"
+                onClick={() => onZone(name)} onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onZone(name); }
+                }}>
+                <rect x={x + iconOffset - 10} y={y - 14} width="20" height="20" rx="4" fill="transparent" />
+                <image href={asset('info')} x={x + iconOffset - 6} y={y - 10} width="12" height="12" />
+              </g>
             </g>
           ))}
           {rowLabels.map(([row, x, y]) => <text key={row + ':' + x} x={x} y={y} className="map-row-number" textAnchor="middle">{row}</text>)}
@@ -205,13 +227,15 @@ function SeatMap({ order, active, onSeat, onZone }) {
             </g>
           ))}
           {purchaseSeats.map((seat) => {
-            if (!Object.hasOwn(seatViewPhotos, seat.id)) {
-              return <circle key={seat.id} className="map-seat-occupied" cx={seat.x} cy={seat.y} r="3.98"
-                role="img" aria-label={seatTitle(seat) + ' · Занято'} />;
+            const status = seatStatus(seat, order.availability);
+            if (status !== 'available') {
+              return <circle key={seat.id} className={'map-seat-' + status} cx={seat.x} cy={seat.y} r="3.98"
+                role="img" aria-label={seatTitle(seat) + (status === 'occupied' ? ' · Занято' : ' · Недоступно')} />;
             }
 
             const selected = order.seats.some((item) => item.id === seat.id);
-            const size = seat.dot === '6' ? 12.5231 : 7.96923;
+            const dot = seat.dot === '6' ? '5' : seat.dot;
+            const size = selected ? 11.3846 : 7.96923;
             const label = seatTitle(seat) + ' · ' + formatPrice(seat.price);
             return (
               <g key={seat.id} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
@@ -226,7 +250,7 @@ function SeatMap({ order, active, onSeat, onZone }) {
                 }}>
 
                 <circle cx={seat.x} cy={seat.y} r="7" className="map-seat-ring" />
-                <image href={asset('dot-' + seat.dot)} x={seat.x - size / 2} y={seat.y - size / 2} width={size} height={size} />
+                <image href={asset('dot-' + dot)} x={seat.x - size / 2} y={seat.y - size / 2} width={size} height={size} />
               </g>
             );
           })}
@@ -253,7 +277,7 @@ function positionSeatPreview(panel, anchor) {
   const edge = 12;
   const gap = 16;
   const maxWidth = 380;
-  const minSideWidth = 120;
+  const minSideWidth = 140;
   const viewport = window.visualViewport;
   const viewportLeft = viewport?.offsetLeft || 0;
   const viewportTop = viewport?.offsetTop || 0;
@@ -307,6 +331,11 @@ export function SeatsPage() {
   const [guide, setGuide] = useState(false);
   const closeTarget = useRef(null);
   const closeButton = useRef(null);
+  const freeSeats = purchaseSeats.filter((seat) => seatStatus(seat, order.availability) === 'available');
+  const prices = priceLevels.map((price, index) => ({
+    price, count: freeSeats.filter((seat) => seat.price === price).length, icon: 'legend-' + index,
+  }));
+
   const shownDates = dates.filter(([id]) => id !== 'oct-26' || order.date[0] === id);
 
   useEffect(() => {
@@ -373,7 +402,7 @@ export function SeatsPage() {
       <p className="purchase-subtitle">Дачники</p>
       <div className="purchase-dates" aria-label="Сеансы спектакля">
         {shownDates.map(([id, date, time]) => (
-          <Link key={id} to={purchasePath + '?session=' + id} aria-current={order.date[0] === id ? 'true' : undefined}>
+          <Link key={id} to={order.seatUrlFor(id)} aria-current={order.date[0] === id ? 'true' : undefined}>
             <strong>{formatDate(date, { day: 'numeric', month: 'short' }).replace('.', '').replace('нояб', 'ноя')}</strong>
             <span>{formatDate(date, { weekday: 'short' })}, {time}</span>
           </Link>
@@ -383,7 +412,7 @@ export function SeatsPage() {
         <div className="purchase-seat-left">
           <div className="purchase-legend" role="group" aria-label="Свободные места и цены">
             <div className="purchase-legend-count">
-              <strong>{availableSeats.length - order.seats.length} из {purchaseSeats.length}</strong><span>мест свободно</span>
+              <strong>{freeSeats.length - order.seats.length} из {purchaseSeats.length}</strong><span>мест свободно</span>
             </div>
             <ul className="purchase-legend-prices">
               {prices.map(({ price, count, icon }) => (
@@ -393,8 +422,10 @@ export function SeatsPage() {
                 </div></li>
               ))}
               <li><span className="purchase-legend-icon"><span className="occupied-legend-dot" aria-hidden="true" /></span>
-                <div><strong>Занято</strong><span>{formatSeatCount(purchaseSeats.length - availableSeats.length)}</span></div>
+                <strong>Занято</strong>
               </li>
+              <li><span className="purchase-legend-icon"><span className="unavailable-legend-dot" aria-hidden="true" /></span><strong>Недоступно</strong></li>
+              <li><span className="purchase-legend-icon"><img src={asset('dot-6')} alt="" /></span><strong>Выбрано</strong></li>
             </ul>
           </div>
           <div className="purchase-map-area">
@@ -410,11 +441,8 @@ export function SeatsPage() {
             {!loading && zone && <div className="map-zone-note" role="status">
               <button type="button" className="seat-preview-close" aria-label="Закрыть пояснение зоны" onClick={() => setZone('')}><img src={asset('close')} alt="" /></button>
               <h2>{zone}</h2>
-              {zone === 'Партер' && <p className="purchase-date-label">{formatPrice(1500)}</p>}
-              <p className="seat-preview-hint"><img src={asset('plus')} alt="" />
-                {zone === 'Партер' ? 'Ближе всего к сцене — видно мимику актёров' : 'Выберите место, чтобы посмотреть его номер и стоимость.'}
-              </p>
-              {zone === 'Партер' && <p className="seat-preview-hint"><img src={asset('info')} alt="" />В рядах 1–7 сцена видна лучше всего</p>}
+              <p className="seat-preview-hint">{zoneDetails[zone][0]}</p>
+              <img className="seat-preview-view" src={'./photos/seat-views/' + zoneDetails[zone][1] + '.webp'} alt={'Вид на сцену из зоны «' + zone + '»'} />
             </div>}
             {seat && (
               <section ref={previewPanel} className="seat-preview" aria-labelledby="seat-preview-title"
@@ -427,7 +455,6 @@ export function SeatsPage() {
                 {seatPhoto ? (
                   <figure className="seat-preview-figure">
                     <img className="seat-preview-view" src={'./photos/seat-views/' + seatPhoto + '.webp'} alt={'Вид на сцену: ' + seatTitle(seat)} />
-                    <figcaption>Примерный вид на сцену · AI-визуализация</figcaption>
                   </figure>
                 ) : <p className="seat-preview-unavailable">Для этого места пока нет изображения.</p>}
                 <strong className="seat-preview-price">{formatPrice(seat.price)}</strong>
@@ -466,7 +493,7 @@ export function SeatsPage() {
 const visitorInfo = [
   ['Как добраться', 'ул. Большая Покровская, 13', '/#contacts'],
   ['Гардероб и буфет', 'Двери открываются за час, буфет работает до третьего звонка', '/#visitors'],
-  ['Возврат и обмен', 'Вернуть или обменять билет можно по ссылке из письма', 'https://www.drama.nnov.ru/bilety'],
+  ['Возврат и обмен', 'Вернуть или обменять билет можно по ссылке из письма'],
 ];
 
 export function PurchaseSuccess() {
@@ -480,9 +507,9 @@ export function PurchaseSuccess() {
   return (
     <section className="purchase-width purchase-success">
       <div className="purchase-success-heading">
-        <img src={asset('success')} alt="" />
+        <img src={asset('figma-success')} alt="" />
         <h1>Билеты куплены!</h1>
-        <p>Демонстрационный заказ оформлен.</p>
+        <p>Отправили билеты на почту {order.receipt.contacts.email}.<br />Отправили билеты в SMS на номер {order.receipt.contacts.phone}.</p>
       </div>
       <div className="purchase-receipt">
         <div className="purchase-ticket-info">
@@ -495,7 +522,7 @@ export function PurchaseSuccess() {
           </dl>
         </div>
         <div className="purchase-ticket-code">
-          <img src="./purchase/figma-ticket-qr.png" alt="" width="160" height="160" />
+          <img src="./purchase/figma-ticket-qr.svg" alt="" width="160" height="160" />
           <p>Демонстрационный билет</p>
         </div>
       </div>
@@ -512,7 +539,7 @@ export function PurchaseSuccess() {
             <article key={title}>
               <h3>{title}</h3>
               <p>{description}</p>
-              {href.startsWith('/') ? <Link to={href}>Подробнее →</Link> : <a href={href}>Подробнее →</a>}
+              {href && <Link to={href}>Подробнее →</Link>}
             </article>
           ))}
         </div>

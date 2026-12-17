@@ -4,7 +4,7 @@ import UpcomingShows from '../components/UpcomingShows.jsx';
 
 const visitors = [
   ['Пушкинская карта', '', '/afisha?pushkin=1'],
-  ['Подарочный сертификат', 'Подарите вечер в театре', 'https://www.drama.nnov.ru/bilety'],
+  ['Подарочный сертификат', 'Подарите вечер в театре'],
   ['Как добраться', 'Адрес, парковка и вход для маломобильных', '/#contacts'],
 ];
 
@@ -22,7 +22,7 @@ export default function Home() {
   return (
     <div className="figma-home">
       <section className="home-featured">
-        <img className="home-featured-photo" src="./photos/figma-na-dne-banner.webp" alt="" fetchPriority="high" />
+        <img className="home-featured-photo" src="./photos/figma-na-dne.png" alt="" fetchPriority="high" />
         <div className="purchase-width home-featured-inner">
           <div className="home-featured-copy">
             <span className="home-premiere">ПРЕМЬЕРА</span>
@@ -46,16 +46,13 @@ export default function Home() {
       <section id="visitors" className="purchase-width home-visitors">
         <div className="section-heading">
           <h2>Посетителям</h2>
-          <a className="text-link" href="https://www.drama.nnov.ru/bilety">Подробнее →</a>
         </div>
         <div className="visitor-grid">
           {visitors.map(([title, description, href]) => (
             <article key={title} className="visitor-card">
               <h3>{title}</h3>
               {description && <p>{description}</p>}
-              {href.startsWith('/') ?
-                <Link className="text-link" to={href} aria-label={title}>Подробнее <span aria-hidden="true">→</span></Link> :
-                <a className="text-link" href={href} aria-label={title}>Подробнее <span aria-hidden="true">→</span></a>}
+              {href && <Link className="text-link" to={href} aria-label={title}>Подробнее <span aria-hidden="true">→</span></Link>}
             </article>
           ))}
         </div>
@@ -64,7 +61,6 @@ export default function Home() {
       <section id="news" className="purchase-width home-news">
         <div className="section-heading">
           <h2>Новости</h2>
-          <a className="text-link" href="https://www.drama.nnov.ru/novosti">Все новости →</a>
         </div>
         <div className="news-grid">
           {news.map(([date, title, image]) => (

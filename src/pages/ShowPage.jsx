@@ -26,6 +26,7 @@ export default function ShowPage() {
   const isDachniki = showId === 'dachniki';
   const isNaDne = showId === 'na-dne';
   const title = isNaDne ? 'На дне' : 'Дачники';
+  const showPhoto = isNaDne ? './photos/figma-na-dne.png' : './photos/figma-dachniki.png';
   const dateId = search.get('session') || showSessions[0][0];
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function ShowPage() {
   return (
     <div className="figma-show">
       <section className={isNaDne ? 'show-featured show-featured-na-dne' : 'show-featured'}>
-        <img src={isNaDne ? './photos/na-dne-3.jpg' : './photos/figma-dachniki-gallery.png'} alt="" fetchPriority="high" />
+        <img src={showPhoto} alt="" fetchPriority="high" />
         <div className="purchase-width show-featured-content">
           <div className="show-featured-title">
             <p>Максим Горький</p>
@@ -53,7 +54,7 @@ export default function ShowPage() {
               <li>Драма</li><li>16+</li><li>2 ч 40 мин</li><li>Пушкинская карта</li>
             </ul>
             <div className="actions">
-              {isDachniki ? <Link className="button" to={'/spectacles/dachniki/tickets?session=' + dateId}>Купить билет</Link> : <button className="button" type="button" disabled>Купить билет</button>}
+              <Link className="button" to={'/spectacles/dachniki/tickets?session=' + dateId}>Купить билет</Link>
               <Link className="button button-outline" to={'/spectacles/' + showId + '#show-gallery'}>▸ Трейлер</Link>
             </div>
           </div>
@@ -80,7 +81,7 @@ export default function ShowPage() {
                 <time dateTime={date + 'T' + time}>{label}</time><strong>{time}</strong>
                 <span className="show-availability">{availability}</span>
                 <span>от {formatPrice(price)}</span>
-                {isDachniki ? <Link className="button button-outline" to={'/spectacles/dachniki/tickets?session=' + id}>Выбрать места</Link> : <button className="button button-outline" type="button" disabled>Выбрать места</button>}
+                <Link className="button button-outline" to={'/spectacles/dachniki/tickets?session=' + id}>Выбрать места</Link>
               </li>
             ))}
           </ul>
@@ -101,9 +102,9 @@ export default function ShowPage() {
         <section id="show-gallery">
           <h2>Фото и видео</h2>
           <div className="show-gallery">
-            <div className="show-gallery-main"><img src="./photos/figma-dachniki-gallery.png" alt="Фото постановки «Дачники»" loading="lazy" /><span>▸ Видео</span></div>
-            <img src="./photos/figma-dachniki.png" alt="Актёры на сцене" loading="lazy" />
-            <div className="show-gallery-close-up"><img src="./photos/figma-dachniki.png" alt="Крупный план артиста" loading="lazy" /></div>
+            <div className="show-gallery-main"><img src={isNaDne ? showPhoto : "./photos/figma-dachniki-gallery.png"} alt={title} loading="lazy" /><span>▸ Видео</span></div>
+            <img src={showPhoto} alt="Актёры на сцене" loading="lazy" />
+            <div className="show-gallery-close-up"><img src={showPhoto} alt="Крупный план артиста" loading="lazy" /></div>
           </div>
         </section>
 

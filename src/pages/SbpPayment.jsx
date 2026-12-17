@@ -30,7 +30,7 @@ export default function SbpPayment() {
     setChecking(true);
     timeout.current = window.setTimeout(() => {
       if (Date.now() >= order.sbp.deadline) return;
-      order.setReceipt({ seats: order.seats, total: order.sbp.total });
+      order.setReceipt({ contacts: order.sbp.contacts, seats: order.seats, total: order.sbp.total });
       order.setSbp(null);
       navigate(purchasePath + '/success' + order.query, { replace: true });
     }, 850);

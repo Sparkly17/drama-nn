@@ -31,12 +31,11 @@ export function Footer() {
         <div>
           <h2>Посетителям</h2>
           <Link to="/afisha">Афиша</Link>
-          <a href="https://www.drama.nnov.ru/bilety">Информация о билетах</a>
+          <Link to="/afisha">Информация о билетах</Link>
         </div>
         <div>
           <h2>Как добраться</h2>
           <p>Нижний Новгород,<br />ул. Большая Покровская, 13</p>
-          <a href="https://www.drama.nnov.ru/">Официальный сайт театра ↗</a>
         </div>
       </div>
       <div className="container footer-note">Учебный проект · расписание и цены демонстрационные</div>

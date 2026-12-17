@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { formatDate, formatPrice } from '../repertoire.js';
 
 export default function EventRow({ session }) {
-  const showUrl = session.ticketSession
-    ? '/spectacles/dachniki?session=' + session.ticketSession + '#dates'
-    : session.title === 'На дне' ? '/spectacles/na-dne' : null;
+  const showUrl = session.title === 'На дне'
+    ? '/spectacles/na-dne'
+    : '/spectacles/dachniki' + (session.ticketSession ? '?session=' + session.ticketSession + '#dates' : '');
+  const ticketUrl = '/spectacles/dachniki/tickets' + (session.ticketSession ? '?session=' + session.ticketSession : '');
 
   return (
     <li className="poster-event">
@@ -18,14 +19,12 @@ export default function EventRow({ session }) {
         {session.image && <img src={session.image} alt="" loading="lazy" />}
       </div>
       <div className="poster-event-info">
-        <h2>{showUrl ? <Link to={showUrl}>{session.title}</Link> : session.title}</h2>
+        <h2><Link className="poster-event-link" to={showUrl}>{session.title}</Link></h2>
         <p>{session.genre} · {session.age}</p>
         {session.pushkin && <span className="poster-badge">Пушкинская карта</span>}
       </div>
       <span className="poster-event-price">от {formatPrice(session.price)}</span>
-      {session.ticketSession ? (
-        <Link to={'/spectacles/dachniki/tickets?session=' + session.ticketSession} className="button">Купить билет</Link>
-      ) : <button className="button poster-ticket-disabled" type="button" disabled>Купить билет</button>}
+      <Link to={ticketUrl} className="button">Купить билет</Link>
     </li>
   );
 }
