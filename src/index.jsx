@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.jsx';
 import Poster from './pages/Poster.jsx';
 import ShowPage from './pages/ShowPage.jsx';
@@ -17,6 +17,7 @@ import './stylesheets/pages.scss';
 
 function RouteLayout() {
   const { pathname, hash } = useLocation();
+  const route = pathname.replace(/\/$/, '') || '/';
 
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1));
@@ -27,13 +28,13 @@ function RouteLayout() {
     }
   }, [pathname, hash]);
 
-  const isHome = pathname === '/';
-  const isPurchase = pathname.startsWith('/spectacles/dachniki/tickets');
+  const isHome = route === '/';
+  const isPurchase = route.startsWith('/spectacles/dachniki/tickets');
   const compactFooter = !isHome && !isPurchase;
 
   return (
     <div className={isHome ? 'purchase-layout home-layout' : 'purchase-layout'}>
-      <PurchaseHeader activePoster={!isHome && !pathname.endsWith('/checkout') && !pathname.endsWith('/success') && !pathname.endsWith('/sbp')} />
+      <PurchaseHeader activePoster={!isHome && !route.endsWith('/checkout') && !route.endsWith('/success') && !route.endsWith('/sbp')} />
       {isPurchase ? <Outlet /> : <main id="content" className="purchase-main"><Outlet /></main>}
       <PurchaseFooter compact={compactFooter} />
     </div>
@@ -49,8 +50,17 @@ function NotFound() {
   );
 }
 
+const base = import.meta.env.BASE_URL;
+if ([base, base.replace(/\/$/, '')].includes(window.location.pathname) && window.location.hash.startsWith('#/')) {
+  const legacyPath = new URL(base + window.location.hash.slice(2), window.location.origin);
+  const search = new URLSearchParams(window.location.search);
+  legacyPath.searchParams.forEach((value, key) => search.set(key, value));
+  legacyPath.search = search.toString();
+  window.history.replaceState(window.history.state, '', legacyPath.pathname + legacyPath.search + legacyPath.hash);
+}
+
 createRoot(document.getElementById('app')).render(
-  <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <BrowserRouter basename={base} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
     <Routes>
       <Route element={<RouteLayout />}>
         <Route index element={<Home />} />
@@ -65,5 +75,5 @@ createRoot(document.getElementById('app')).render(
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
-  </HashRouter>
+  </BrowserRouter>
 );

@@ -44,6 +44,7 @@ const zoneDetails = {
   'Амфитеатр': ['Приподнятые ряды в глубине зала. Отсюда хорошо видна сцена целиком.', 'amphitheatre-6-15'],
   'Ложи бельэтажа': ['Ложи на уровне бельэтажа. На сцену смотришь сверху и сбоку.', 'mezzanine-8-1'],
 };
+const seatColors = ['#907AE0', '#2E73D2', '#3FA7A0', '#C3DB57', '#E691DF', '#DE4F6D'];
 const priceLevels = [700, 800, 900, 1100, 1300, 1500];
 
 function seatStatus(seat, availability) {
@@ -235,7 +236,7 @@ function SeatMap({ order, active, onSeat, onZone }) {
 
             const selected = order.seats.some((item) => item.id === seat.id);
             const dot = seat.dot === '6' ? '5' : seat.dot;
-            const size = selected ? 11.3846 : 7.96923;
+            const radius = selected ? 5.69231 : 3.98462;
             const label = seatTitle(seat) + ' · ' + formatPrice(seat.price);
             return (
               <g key={seat.id} role="button" tabIndex={0} aria-label={label} aria-pressed={selected}
@@ -250,7 +251,7 @@ function SeatMap({ order, active, onSeat, onZone }) {
                 }}>
 
                 <circle cx={seat.x} cy={seat.y} r="7" className="map-seat-ring" />
-                <image href={asset('dot-' + dot)} x={seat.x - size / 2} y={seat.y - size / 2} width={size} height={size} />
+                <circle cx={seat.x} cy={seat.y} r={radius} fill={seatColors[dot]} />
               </g>
             );
           })}
