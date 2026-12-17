@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { naDnePhoto } from '../repertoire.js';
 
 const related = [
   ['Мещане', 'Драма · 16+', 'meshchane'],
@@ -15,7 +16,7 @@ export default function RelatedShows({ linkNaDne = true }) {
       <div className="show-related">
         {related.map(([title, description, image]) => (
           <article key={title}>
-            <img src={'./photos/figma-' + image + '.png'} alt="" loading="lazy" />
+            <img src={image === 'na-dne' ? naDnePhoto : './photos/figma-' + image + '.png'} alt="" loading="lazy" />
             <h3>{image === 'na-dne' && linkNaDne ? <Link to="/spectacles/na-dne">{title}</Link> : title}</h3>
             <p>{description}</p>
           </article>

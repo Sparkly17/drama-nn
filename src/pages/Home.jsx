@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import UpcomingShows from '../components/UpcomingShows.jsx';
+import { naDnePhoto } from '../repertoire.js';
 
 const visitors = [
   ['Пушкинская карта', '', '/afisha?pushkin=1'],
@@ -15,6 +16,8 @@ const news = [
 ];
 
 export default function Home() {
+  const [certificateOpen, setCertificateOpen] = useState(false);
+
   useEffect(() => {
     document.title = 'Нижегородский театр драмы имени М. Горького';
   }, []);
@@ -22,7 +25,7 @@ export default function Home() {
   return (
     <div className="figma-home">
       <section className="home-featured">
-        <img className="home-featured-photo" src="./photos/figma-na-dne.png" alt="" fetchPriority="high" />
+        <img className="home-featured-photo" src={naDnePhoto} alt="" fetchPriority="high" />
         <div className="purchase-width home-featured-inner">
           <div className="home-featured-copy">
             <span className="home-premiere">ПРЕМЬЕРА</span>
@@ -52,7 +55,17 @@ export default function Home() {
             <article key={title} className="visitor-card">
               <h3>{title}</h3>
               {description && <p>{description}</p>}
-              {href && <Link className="text-link" to={href} aria-label={title}>Подробнее <span aria-hidden="true">→</span></Link>}
+              {href ? (
+                <Link className="text-link" to={href} aria-label={title}>Подробнее <span aria-hidden="true">→</span></Link>
+              ) : (
+                <>
+                  <button type="button" className="text-link certificate-details" aria-controls="certificate-info"
+                    aria-expanded={certificateOpen} onClick={() => setCertificateOpen(!certificateOpen)}>
+                    Подробнее <span aria-hidden="true">→</span>
+                  </button>
+                  <p id="certificate-info" hidden={!certificateOpen}>Попробуйте сертификат при оформлении заказа с тестовым кодом GIFT-4821-XXXX.</p>
+                </>
+              )}
             </article>
           ))}
         </div>

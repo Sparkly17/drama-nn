@@ -31,7 +31,9 @@
 .home-visitors .visitor-card:nth-child(3) p { max-width: 186px; }
 .home-visitors .visitor-card h3 { font-size: 24px; line-height: 29px; font-weight: 500; letter-spacing: -.3px; }
 .home-visitors .visitor-card p { margin: 8px 0; font-size: 16px; color: var(--purchase-muted); }
-.home-visitors .visitor-card a { display: inline-block; margin-top: 16px; }
+.home-visitors .visitor-card a, .home-visitors .certificate-details { display: inline-block; margin-top: 16px; }
+.home-visitors .certificate-details { border: 0; padding: 0; background: transparent; color: var(--purchase-soft); }
+.home-visitors .certificate-details:hover { text-decoration: underline; text-underline-offset: .16em; }
 .home-news { padding-bottom: 96px; }
 .home-news .news-grid article { background: white; }
 .home-news .news-grid img { width: 100%; aspect-ratio: 427 / 250; object-fit: cover; border-radius: 4px 4px 0 0; }

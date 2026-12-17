@@ -73,9 +73,6 @@
 .map-seat { cursor: pointer; outline: 0; }
 .map-seat-occupied { fill: var(--purchase-line); }
 .map-seat-unavailable { fill: none; stroke: var(--purchase-muted); stroke-width: 1; }
-.occupied-legend-dot, .unavailable-legend-dot { width: 12px; height: 12px; border-radius: 50%; }
-.occupied-legend-dot { background: var(--purchase-line); }
-.unavailable-legend-dot { border: 1px solid var(--purchase-muted); }
 .map-seat-ring { fill: transparent; stroke: transparent; stroke-width: 1.2; }
 .map-seat:hover .map-seat-ring, .map-seat:focus-visible .map-seat-ring, .map-seat-active .map-seat-ring { stroke: var(--purchase-blue); }
 .map-zoom-label { position: absolute; top: 15px; left: 15px; border: 1px solid var(--purchase-line); background: var(--purchase-panel); padding: 4px 8px; border-radius: 2px; color: var(--purchase-muted); font-size: 12px; }

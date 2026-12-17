@@ -49,10 +49,8 @@ const priceLevels = [700, 800, 900, 1100, 1300, 1500];
 
 function seatStatus(seat, availability) {
   if (availability === 'occupied') return 'occupied';
-  if (availability === 'mixed' && !Object.hasOwn(seatViewPhotos, seat.id)) {
-    return seat.price === 700 ? 'unavailable' : 'occupied';
-  }
-  return 'available';
+  if (Object.hasOwn(seatViewPhotos, seat.id)) return 'available';
+  return availability === 'mixed' && seat.price === 700 ? 'unavailable' : 'occupied';
 }
 
 function formatSeatCount(count) {
@@ -422,11 +420,7 @@ export function SeatsPage() {
                   <span>{formatSeatCount(count - order.seats.filter((item) => item.price === price).length)}</span>
                 </div></li>
               ))}
-              <li><span className="purchase-legend-icon"><span className="occupied-legend-dot" aria-hidden="true" /></span>
-                <strong>Занято</strong>
-              </li>
-              <li><span className="purchase-legend-icon"><span className="unavailable-legend-dot" aria-hidden="true" /></span><strong>Недоступно</strong></li>
-              <li><span className="purchase-legend-icon"><img src={asset('dot-6')} alt="" /></span><strong>Выбрано</strong></li>
+
             </ul>
           </div>
           <div className="purchase-map-area">

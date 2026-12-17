@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import RelatedShows from '../components/RelatedShows.jsx';
-import { formatPrice } from '../repertoire.js';
+import { formatPrice, naDnePhoto } from '../repertoire.js';
 
 const showSessions = [
   ['oct-24-dachniki', '2026-10-24', '24 октября, сб', '19:00', 'Осталось 194 места', 700],
@@ -26,7 +26,7 @@ export default function ShowPage() {
   const isDachniki = showId === 'dachniki';
   const isNaDne = showId === 'na-dne';
   const title = isNaDne ? 'На дне' : 'Дачники';
-  const showPhoto = isNaDne ? './photos/figma-na-dne.png' : './photos/figma-dachniki.png';
+  const showPhoto = isNaDne ? naDnePhoto : './photos/figma-dachniki.png';
   const dateId = search.get('session') || showSessions[0][0];
 
   useEffect(() => {
