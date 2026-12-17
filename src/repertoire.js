@@ -1,4 +1,4 @@
-export const naDnePhoto = './photos/generated-na-dne-stage.webp';
+export const naDnePhoto = './photos/figma-na-dne-banner.webp';
 
 export const shows = [
   {
